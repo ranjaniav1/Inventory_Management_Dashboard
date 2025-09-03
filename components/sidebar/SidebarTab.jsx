@@ -2,17 +2,25 @@
 
 import Link from "next/link";
 
-
 export default function SidebarTab({ name, href, icon, collapsed }) {
   return (
     <Link
       href={href}
-      className={`flex items-center gap-3 p-3 rounded hover:bg-gray-100 transition ${
-        collapsed ? "justify-center" : ""
-      }`}
+      className={`flex items-center rounded-md transition 
+        ${collapsed ? "justify-center px-2" : "gap-3 px-4 py-2 hover:bg-[var(--muted)]"} 
+        text-[var(--sidebar-foreground)]`}
     >
-      {icon}
-      {!collapsed && <span>{name}</span>}
+      {/* Icon hover only when collapsed */}
+      <span
+        className={`p-2 rounded-md transition ${
+          collapsed ? "hover:bg-[var(--muted)]" : ""
+        }`}
+      >
+        {icon}
+      </span>
+
+      {/* Name hides when collapsed */}
+      {!collapsed && <span className="text-sm font-medium">{name}</span>}
     </Link>
   );
 }

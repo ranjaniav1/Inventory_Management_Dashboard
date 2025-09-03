@@ -7,7 +7,7 @@ import SidebarNav from "./SidebarNav";
 
 import {
   Grid, Users, UserCheck, Settings, Box, Layers,
-  Clipboard, CreditCard,  BarChart2, ShoppingCart
+  Clipboard, CreditCard, BarChart2, ShoppingCart
 } from "lucide-react";
 
 const tabs = [
@@ -32,7 +32,7 @@ export default function Sidebar() {
   return (
     <div className={`  border-r shadow-md flex flex-col transition-all ${collapsed ? "w-20" : "w-64"}`}>
       {/* Top Navigation */}
-      <SidebarNav collapsed={collapsed} />
+      <SidebarNav collapsed={collapsed} setCollapsed={setCollapsed}/>
 
       {/* Tabs */}
       <nav className="flex-1 mt-3 flex flex-col gap-3">
@@ -40,8 +40,12 @@ export default function Sidebar() {
           <SidebarTab key={tab.name} href={tab.href} icon={tab.icon} name={tab.name} collapsed={collapsed} />
         ))}
       </nav>
+      <div className="p-2 border-t">
 
-     
+        <SidebarToggleButton collapsed={collapsed} setCollapsed={setCollapsed} />
+      </div>
+
+
     </div>
   );
 }

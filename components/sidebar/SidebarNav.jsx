@@ -1,19 +1,19 @@
 "use client";
 
-import { Search, LogIn } from "lucide-react";
-import { Input } from "@/components/ui/input"; // ShadCN input
+import { LogIn } from "lucide-react";
 
-
-
-export default function SidebarNav({ collapsed }) {
+export default function SidebarNav({ collapsed, setCollapsed }) {
   return (
-    <div className="flex items-center justify-between p-4 border-b">
+    <div className="flex items-center justify-between p-2 pl-4 border-b">
       {!collapsed && <span className="font-bold text-lg">Inventory</span>}
-      <div className={`flex items-center gap-2 ${collapsed ? "flex-col" : ""}`}>
-        {/* {!collapsed && <Input placeholder="Search..." className="w-32" />} */}
-        {/* <button className="p-2 rounded hover:bg-gray-200 transition">
+
+      <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : ""}`}>
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="p-3 rounded hover:bg-[var(--muted)] transition"
+        >
           <LogIn />
-        </button> */}
+        </button>
       </div>
     </div>
   );

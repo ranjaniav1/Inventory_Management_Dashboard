@@ -1,17 +1,17 @@
 "use client";
 
-import { Bell, LogIn } from "lucide-react";
+import { Bell } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import AuthDialog from "../dialog/AuthDialog";
+import { ThemeToggle } from "./ThemeToggleButton";
 
 export default function Topbar() {
-  // Example: check login state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
-    <header className="flex items-center justify-between h-16 px-6 border-b bg-white shadow-sm">
+    <header className="flex items-center justify-between h-16 px-6 border-b  shadow-sm">
       {/* Center Search */}
       <div className="flex-1 flex justify-center">
         <Input
@@ -24,16 +24,13 @@ export default function Topbar() {
       {/* Right Side */}
       <div className="flex items-center gap-4">
         {/* Notification */}
-        <button className="p-2 rounded-full hover:bg-gray-100 transition">
+        <button className="p-2 rounded border hover:bg-[var(--muted)] transition">
           <Bell className="h-5 w-5" />
         </button>
-
+        <ThemeToggle />
         {/* Auth: login or avatar */}
         {!isLoggedIn ? (
-          <Button onClick={() => setIsLoggedIn(true)} className="flex items-center gap-2">
-            <LogIn className="h-4 w-4" />
-            Login
-          </Button>
+          <AuthDialog onLoginSuccess={() => setIsLoggedIn(true)} />
         ) : (
           <Avatar className="cursor-pointer">
             <AvatarImage src="https://github.com/shadcn.png" alt="User" />

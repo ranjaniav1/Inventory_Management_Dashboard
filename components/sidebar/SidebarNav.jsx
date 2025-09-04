@@ -1,19 +1,21 @@
 "use client";
 
-import { LogIn } from "lucide-react";
+import { Activity } from "lucide-react";
 
-export default function SidebarNav({ collapsed, setCollapsed }) {
+export default function SidebarNav({ collapsed }) {
   return (
-    <div className="flex items-center justify-between p-2 pl-4 border-b">
-      {!collapsed && <span className="font-bold text-lg">Inventory</span>}
-
-      <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : ""}`}>
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="p-3 rounded hover:bg-[var(--muted)] transition"
+    <div
+      className={`flex items-center border-b transition-all duration-300 
+        ${collapsed ? "justify-center px-4 py-5" : "justify-between px-6 py-5"}`}
+    >
+      <div className="flex items-center">
+        <Activity />
+        <span
+          className={`ml-2 font-bold text-lg transition-all duration-300 ${collapsed ? "hidden" : "inline-block"
+            }`}
         >
-          <LogIn />
-        </button>
+          Inventory
+        </span>
       </div>
     </div>
   );

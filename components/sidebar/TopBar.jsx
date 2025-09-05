@@ -3,9 +3,9 @@
 import { Bell, PanelLeft, LogOut, Settings, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useSidebar } from "@/context/SidebarContext";
+import { useSidebar } from "@/app/context/SidebarContext";
 import { ThemeToggle } from "./ThemeToggleButton";
-import { useUser } from "@/context/UserContext";
+import { useUser } from "@/app/context/UserContext";
 import AuthDialog from "../dialog/AuthDialog";
 import {
   DropdownMenu,

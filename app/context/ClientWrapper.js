@@ -1,8 +1,10 @@
 "use client";
 
-import { ThemeProvider } from "@/context/ThemeProvider";
-import { SidebarProvider } from "@/context/SidebarContext";
-import { UserProvider } from "@/context/UserContext";
+import { SidebarProvider } from "./SidebarContext";
+import { ThemeProvider } from "./ThemeProvider";
+import { UserProvider } from "./UserContext";
+
+
 
 export function ClientWrapper({ children }) {
   return (

@@ -1,37 +1,91 @@
 "use client";
-
-import Breadcrumbs from "@/components/common/CusromBreadcrumps";
+import { useEffect, useState } from "react";
+import { getCustomers } from "@/services/customers";
+import { tableConfigs } from "@/components/common/tableConfig";
+import { useParams } from "next/navigation";
 import CustomTable from "@/components/common/CustomTable";
-import { useState } from "react";
+import Breadcrumbs from "@/components/common/CusromBreadcrumps";
+import { getProducts } from "@/services/product";
+import { getSuppliers } from "@/services/suppliers";
+import { getOrders } from "@/services/Order";
+import { getCategories } from "@/services/category";
+
 export default function SectionPage({ params }) {
-    const { section } = params;
+  const { section } = useParams();
+  const [data, setData] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-    // Example mock data — in real app, fetch from API based on section
-    const [data, setData] = useState([
-        { id: 1, name: "Product A", status: "Active", createdAt: "2025-09-01" },
-        { id: 2, name: "Product B", status: "Inactive", createdAt: "2025-09-03" },
-    ]);
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        let res;
 
-    const handleEdit = (row) => {
-        console.log("Edit clicked:", row);
-        // open modal or redirect
-    };
+        switch (section) {
+          case "customers":
+            res = await getCustomers({ page, limit: 10 });
+            setData(res?.results || []);
+            setTotalPages(res?.totalPages || 1);
+            break;
 
-    const handleDelete = (row) => {
-        console.log("Delete clicked:", row);
-        setData((prev) => prev.filter((item) => item.id !== row.id));
-    };
+          case "products":
+            res = await getProducts({ page, limit: 10 });
+            setData(res?.results || []);
+            setTotalPages(res?.totalPages || 1);
+            break;
 
-    const crumbs = [
-        { label: "Home", href: "/" },
-        { label: section.charAt(0).toUpperCase() + section.slice(1) },
-    ];
+          case "suppliers":
+            res = await getSuppliers({ page, limit: 10 });
+            setData(res?.results || []);
+            setTotalPages(res?.totalPages || 1);
+            break;
 
-    return (
-        <div className="space-y-6">
-            <Breadcrumbs items={crumbs} title={`Create and Manage ${section}`} />
+          case "orders":
+            res = await getOrders({ page, limit: 10 });
+            console.log(res)
+            // ✅ API gives "data": [...]
+            setData(res || []);
+            setTotalPages(res?.totalPages || 1);
+            break;
 
-            <CustomTable data={data} onEdit={handleEdit} onDelete={handleDelete} />
-        </div>
-    );
+          case "categories":
+            res = await getCategories({ page, limit: 10 });
+            setData(res?.results || []);
+            setTotalPages(res?.totalPages || 1);
+            break;
+
+          default:
+            setData([]);
+            setTotalPages(1);
+        }
+      } catch (error) {
+        console.error(`Error fetching ${section}:`, error);
+        setData([]);
+        setTotalPages(1);
+      }
+    }
+
+    fetchData();
+  }, [section, page]);
+
+  const crumbs = [
+    { label: "Home", href: "/" },
+    { label: section.charAt(0).toUpperCase() + section.slice(1) },
+  ];
+
+  return (
+    <div className="p-6">
+      <Breadcrumbs title={`Create and Manage ${section}`} items={crumbs} />
+      <CustomTable
+        data={data}
+        headings={tableConfigs[section]?.headings || []}
+        onEdit={(row) => console.log("Edit:", row)}
+        onDelete={(row) => console.log("Delete:", row)}
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        section={section}
+      />
+    </div>
+  );
 }

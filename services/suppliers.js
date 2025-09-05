@@ -1,21 +1,51 @@
-import httpAxios from "./httpAxios";
+import { httpAxios } from "./httpAxios";
 
 export async function createSupplier(data) {
-  return (await httpAxios.post("/suppliers", data)).data;
+  try {
+    const res = await httpAxios.post("/suppliers", data);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error creating supplier:", error);
+    throw error;
+  }
 }
 
 export async function updateSupplier(id, data) {
-  return (await httpAxios.put(`/suppliers/${id}`, data)).data;
+  try {
+    const res = await httpAxios.put(`/suppliers/${id}`, data);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error updating supplier:", error);
+    throw error;
+  }
 }
 
 export async function deleteSupplier(id) {
-  return (await httpAxios.delete(`/suppliers/${id}`)).data;
+  try {
+    const res = await httpAxios.delete(`/suppliers/${id}`);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error deleting supplier:", error);
+    throw error;
+  }
 }
 
-export async function getSuppliers(params = {}) {
-  return (await httpAxios.get("/suppliers", { params })).data;
+export async function getSuppliers({ page= 1, limit=10 }) {
+  try {
+    const res = await httpAxios.get("/suppliers", { params:{page,limit} });
+    return res.data.data;
+  } catch (error) {
+    console.error("Error fetching suppliers:", error);
+    throw error;
+  }
 }
 
 export async function getSupplierById(id) {
-  return (await httpAxios.get(`/suppliers/${id}`)).data;
+  try {
+    const res = await httpAxios.get(`/suppliers/${id}`);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error fetching supplier by ID:", error);
+    throw error;
+  }
 }

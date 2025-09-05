@@ -21,7 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { useUser } from "@/context/UserContext";
+import { useUser } from "@/app/context/UserContext";
 
 export default function AuthDialog({ onLoginSuccess }) {
     const [open, setOpen] = useState(false);

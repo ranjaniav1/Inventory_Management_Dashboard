@@ -42,7 +42,7 @@ export async function Logout() {
 export async function DeleteAccount(id) {
     try {
         const res = await httpAxios.delete(`/users/${id}`)
-        return res.data
+        return res.data.data
     } catch (e) {
         console.error("Error in logout:", e);
         throw e;
@@ -52,7 +52,7 @@ export async function DeleteAccount(id) {
 export async function getAllUsers() {
     try {
         const res = await httpAxios.get("/users")
-        return res.data
+        return res.data.data
     } catch (e) {
         console.error("Error in get all user:", e);
         throw e;
@@ -63,9 +63,19 @@ export async function getAllUsers() {
 export async function getSingleUser(id) {
     try {
         const res = await httpAxios.get(`/users/${id}`)
-        return res.data
+        return res.data.data
     } catch (e) {
         console.error("Error in single user", e);
         throw e;
+    }
+}
+
+// current user
+export async function getCurrentUser() {
+    try {
+        const res = await httpAxios.get("/users/me", { withCredentials: true });
+        return res.data.data; 
+    } catch (err) {
+        return null; // not logged in
     }
 }

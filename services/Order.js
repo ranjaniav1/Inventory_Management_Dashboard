@@ -1,21 +1,51 @@
-import httpAxios from "./httpAxios";
+import { httpAxios } from "./httpAxios";
 
 export async function createOrder(data) {
-  return (await httpAxios.post("/orders", data)).data;
+  try {
+    const res = await httpAxios.post("/orders", data);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error creating order:", error);
+    throw error;
+  }
 }
 
 export async function updateOrderStatus(id, data) {
-  return (await httpAxios.put(`/orders/${id}`, data)).data;
+  try {
+    const res = await httpAxios.put(`/orders/${id}`, data);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error updating order status:", error);
+    throw error;
+  }
 }
 
 export async function deleteOrder(id) {
-  return (await httpAxios.delete(`/orders/${id}`)).data;
+  try {
+    const res = await httpAxios.delete(`/orders/${id}`);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error deleting order:", error);
+    throw error;
+  }
 }
 
-export async function getOrders(params = {}) {
-  return (await httpAxios.get("/orders", { params })).data;
+export async function getOrders( {page= 1, limit= 10 }) {
+  try {
+    const res = await httpAxios.get("/orders", { params:{page,limit} });
+    return res.data.data;
+  } catch (error) {
+    console.error("Error fetching orders:", error);
+    throw error;
+  }
 }
 
 export async function getOrderById(id) {
-  return (await httpAxios.get(`/orders/${id}`)).data;
+  try {
+    const res = await httpAxios.get(`/orders/${id}`);
+    return res.data.data;
+  } catch (error) {
+    console.error("Error fetching order by ID:", error);
+    throw error;
+  }
 }

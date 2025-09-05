@@ -8,7 +8,7 @@ import {
   Grid, Users, UserCheck, Settings, Box, Layers,
   Clipboard, CreditCard, BarChart2, ShoppingCart
 } from "lucide-react";
-import { useSidebar } from "@/context/SidebarContext";
+import { useSidebar } from "@/app/context/SidebarContext";
 
 const tabs = [
   { name: "Dashboard", href: "/", icon: <Grid /> },

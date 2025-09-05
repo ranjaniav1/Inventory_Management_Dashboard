@@ -1,7 +1,7 @@
 import Topbar from "@/components/sidebar/TopBar";
 import "./globals.css";
-import { ClientWrapper } from "@/context/ClientWrapper";
 import Sidebar from "@/components/sidebar/Sidebar";
+import { ClientWrapper } from "./context/ClientWrapper";
 
 export const metadata = {
   title: "Inventory Dashboard",

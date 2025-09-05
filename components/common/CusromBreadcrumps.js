@@ -10,8 +10,8 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbS
  */
 export default function Breadcrumbs({ items = [], title }) {
     return (
-        <div className="space-y-2">
-            {title && <h4 className="text-lg font-semibold m-0">{title}</h4>}
+        <div className="mb-5">
+            {title && <h1 className="text-lg font-semibold mb-2">{title}</h1>}
 
             <Breadcrumb className="text-[var(--muted-foreground)]">
                 <BreadcrumbList>

@@ -6,9 +6,9 @@ export async function Login({ email, password }) {
         const response = await httpAxios.post("/users/login", {
             email,
             password
-        }, { withCredentials: true }
+        }
         );
-        return response.data;
+        return response.data.data;
     } catch (error) {
         console.error("Error in login:", error);
     }
@@ -16,13 +16,56 @@ export async function Login({ email, password }) {
 
 // register user
 
-export async function Register(userData) {
+export async function Register({ user_name, business_name, email, password, role }) {
     try {
-        const res = await httpAxios.post("/users/register", userData)
-        return res.data;
+        const res = await httpAxios.post("/users/register", { user_name, business_name, email, password, role })
+        return res.data.data;
     }
     catch (e) {
         console.log("error in register", e)
 
+    }
+}
+
+
+// logout
+export async function Logout() {
+    try {
+        const res = await httpAxios.post("/users/logout")
+        return res.data.data
+    } catch (e) {
+        console.error("Error in logout:", e);
+        throw e;
+    }
+}
+// delete acc
+export async function DeleteAccount(id) {
+    try {
+        const res = await httpAxios.delete(`/users/${id}`)
+        return res.data
+    } catch (e) {
+        console.error("Error in logout:", e);
+        throw e;
+    }
+}
+// get all users
+export async function getAllUsers() {
+    try {
+        const res = await httpAxios.get("/users")
+        return res.data
+    } catch (e) {
+        console.error("Error in get all user:", e);
+        throw e;
+    }
+}
+
+// get single user 
+export async function getSingleUser(id) {
+    try {
+        const res = await httpAxios.get(`/users/${id}`)
+        return res.data
+    } catch (e) {
+        console.error("Error in single user", e);
+        throw e;
     }
 }

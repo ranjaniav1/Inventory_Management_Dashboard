@@ -1,23 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function SidebarTab({ name, href, icon, collapsed }) {
+  const pathname = usePathname();
+  const isActive = pathname === href;
+
   return (
     <Link
       href={href}
-      className={`flex items-center rounded-md transition px-4 py-2 hover:bg-[var(--muted)] text-[var(--sidebar-foreground)]`}
+      className={`
+        flex items-center  rounded-md transition
+        ${collapsed ? "px-0 py-3" : "px-4 py-2"}
+        ${isActive
+          ? "bg-[var(--sidebar-primary)] text-[var(--sidebar-primary-foreground)]"
+          : "text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--sidebar-accent-foreground)]"
+        }
+      `}
     >
-      {/* Icon hover always */}
-      <span className="p-2 rounded-md transition hover:bg-[var(--muted)]">
+      <span
+        className={`
+          flex items-center justify-center p-2 rounded-md transition
+          ${collapsed ? "w-full" : ""}
+          hover:bg-[var(--sidebar-accent)]
+        `}
+      >
         {icon}
       </span>
 
-      {/* Name hides when collapsed, spacing remains */}
-      <span className="ml-6 text-sm font-medium transition-all duration-200">
-
-        {name}
-      </span>
+      {!collapsed && (
+        <span className="ml-4 text-md font-medium transition-all duration-200">
+          {name}
+        </span>
+      )}
     </Link>
   );
 }

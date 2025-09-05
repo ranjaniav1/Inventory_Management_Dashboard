@@ -2,42 +2,43 @@
 
 import { useState } from "react";
 import {
-    Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { AlertCircle, CheckCircle } from "lucide-react";
-import { Login, Register,  } from "@/services/user";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../ui/select";
-import { CreateBusiness } from "@/services/business";
+import { Login, Register } from "@/services/user";
+import CustomInput from "../common/CustomInpt";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { useUser } from "@/context/UserContext";
 
 export default function AuthDialog({ onLoginSuccess }) {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [alert, setAlert] = useState(null);
-
+    const { setUser } = useUser();
     // login state
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
     // register state
     const [registerData, setRegisterData] = useState({
-        username: "",
+        user_name: "",
+        business_name: "",
         email: "",
         password: "",
-        phone: "",
         role: "owner",
-        firstname: "",
-        lastname: "",
-        gender: "male",
-        businessName: "",
-        businessType: "",
-        address: "",
-        country: "",
-        zipcode: "",
     });
 
     // 🔑 login
@@ -45,7 +46,9 @@ export default function AuthDialog({ onLoginSuccess }) {
         e.preventDefault();
         try {
             setLoading(true);
-            await Login({ email, password });
+            const user = await Login({ email, password });
+            setUser(user)
+
             setAlert({ type: "success", message: "Login successful!" });
             onLoginSuccess();
             setTimeout(() => setOpen(false), 1200);
@@ -56,40 +59,24 @@ export default function AuthDialog({ onLoginSuccess }) {
         }
     }
 
-    // 📝 register + business
+    // 📝 register
     async function handleRegister(e) {
         e.preventDefault();
         try {
             setLoading(true);
 
-            // 1. Register User
-            const userRes = await Register({
-                username: registerData.username,
+            await Register({
+                user_name: registerData.user_name,
+                business_name: registerData.business_name,
                 email: registerData.email,
                 password: registerData.password,
-                phone: registerData.phone,
-                role: "owner",
-                firstname: registerData.firstname,
-                lastname: registerData.lastname,
-                gender: registerData.gender,
+                role: registerData.role,
             });
 
-            // 2. Create Business
-            await CreateBusiness({
-                name: registerData.businessName,
-                type: registerData.businessType,
-                address: {
-                    street: registerData.address,
-                    country: registerData.country,
-                    zipcode: registerData.zipcode,
-                },
-                contact: {
-                    phone: registerData.phone,
-                    email: registerData.email,
-                },
-            });
-
-            setAlert({ type: "success", message: "Registration & business created successfully!" });
+            const user = await Login({ email: registerData.email, password: registerData.password });
+            setUser(user)
+            onLoginSuccess();
+            setAlert({ type: "success", message: "Welcome to  inventory system" });
             setTimeout(() => setOpen(false), 1500);
         } catch (err) {
             setAlert({ type: "error", message: err.response?.data?.message || "Registration failed" });
@@ -126,9 +113,20 @@ export default function AuthDialog({ onLoginSuccess }) {
                                 </Alert>
                             )}
 
-                            <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                            <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-
+                            <CustomInput
+                                type="email"
+                                placeholder="Email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                            <CustomInput
+                                type="password"
+                                placeholder="Password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
                             <Button type="submit" className="w-full" disabled={loading}>
                                 {loading ? "Logging in..." : "Login"}
                             </Button>
@@ -138,57 +136,48 @@ export default function AuthDialog({ onLoginSuccess }) {
                     {/* Register */}
                     <TabsContent value="register" className="space-y-4 mt-4 max-h-[70vh] overflow-y-auto p-2">
                         <form onSubmit={handleRegister} className="grid grid-cols-2 gap-4">
-                            <div>
-                                <Label>Username</Label>
-                                <Input value={registerData.username} onChange={(e) => setRegisterData({ ...registerData, username: e.target.value })} required />
-                            </div>
-                            <div>
-                                <Label>Email</Label>
-                                <Input type="email" value={registerData.email} onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })} required />
-                            </div>
-                            <div>
-                                <Label>Password</Label>
-                                <Input type="password" value={registerData.password} onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })} required />
-                            </div>
-                            <div>
-                                <Label>Phone</Label>
-                                <Input value={registerData.phone} onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })} required />
-                            </div>
-                            <div>
-                                <Label>Business Name</Label>
-                                <Input value={registerData.businessName} onChange={(e) => setRegisterData({ ...registerData, businessName: e.target.value })} required />
-                            </div>
-                            <div>
-                                <Label>Business Type</Label>
-                                <Select value={registerData.businessType} onValueChange={(val) => setRegisterData({ ...registerData, businessType: val })}>
-                                    <SelectTrigger className="w-full">
-                                        <span>{registerData.businessType || "Select type"}</span>
-                                    </SelectTrigger>
-                                    <SelectContent className="w-full">
-                                        <SelectItem value="retail">Retail</SelectItem>
-                                        <SelectItem value="food_beverage">Food & Beverage</SelectItem>
-                                        <SelectItem value="healthcare">Healthcare</SelectItem>
-                                        <SelectItem value="manufacturing">Manufacturing</SelectItem>
-                                        <SelectItem value="service">Service</SelectItem>
-                                        <SelectItem value="wholesale">Wholesale</SelectItem>
-                                        <SelectItem value="other">Other</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div>
-                                <Label>Address</Label>
-                                <Input value={registerData.address} onChange={(e) => setRegisterData({ ...registerData, address: e.target.value })} />
-                            </div>
-                            <div>
-                                <Label>Country</Label>
-                                <Input value={registerData.country} onChange={(e) => setRegisterData({ ...registerData, country: e.target.value })} />
-                            </div>
-                            <div>
-                                <Label>Zipcode</Label>
-                                <Input value={registerData.zipcode} onChange={(e) => setRegisterData({ ...registerData, zipcode: e.target.value })} />
-                            </div>
-                            <div className="col-span-2">
+                            <CustomInput
+                                placeholder="Username"
+                                value={registerData.user_name}
+                                onChange={(e) => setRegisterData({ ...registerData, user_name: e.target.value })}
+                                required
+                            />
+                            <CustomInput
+                                placeholder="Business Name"
+                                value={registerData.business_name}
+                                onChange={(e) => setRegisterData({ ...registerData, business_name: e.target.value })}
+                                required
+                            />
+                            <CustomInput
+                                type="email"
+                                placeholder="Email"
+                                value={registerData.email}
+                                onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+                                required
+                            />
+                            <CustomInput
+                                type="password"
+                                placeholder="Password"
+                                value={registerData.password}
+                                onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
+                                required
+                            />
 
+                            {/* Role select menu */}
+                            <Select
+                                value={registerData.role}
+                                onValueChange={(val) => setRegisterData({ ...registerData, role: val })}
+                            >
+                                <SelectTrigger className="w-full col-span-2">
+                                    <SelectValue placeholder="Select role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="owner">Owner</SelectItem>
+                                    <SelectItem value="superadmin">Superadmin</SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            <div className="col-span-2">
                                 <Button type="submit" className="w-full mt-4" disabled={loading}>
                                     {loading ? "Registering..." : "Register"}
                                 </Button>

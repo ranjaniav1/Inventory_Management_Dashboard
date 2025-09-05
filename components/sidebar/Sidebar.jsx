@@ -11,18 +11,18 @@ import {
 import { useSidebar } from "@/context/SidebarContext";
 
 const tabs = [
-  { name: "Dashboard", href: "/dashboard", icon: <Grid /> },
-  { name: "Users & Roles", href: "/dashboard/user", icon: <Users /> },
-  { name: "Business Settings", href: "/dashboard/settings", icon: <Settings /> },
-  { name: "Products", href: "/dashboard/products", icon: <Box /> },
-  { name: "Categories", href: "/dashboard/categories", icon: <Layers /> },
-  { name: "Orders", href: "/dashboard/orders", icon: <Clipboard /> },
-  { name: "Purchases", href: "/dashboard/purchases", icon: <ShoppingCart /> },
-  { name: "Stock / Inventory", href: "/dashboard/inventory", icon: <Box /> },
-  { name: "Suppliers", href: "/dashboard/suppliers", icon: <Users /> },
-  { name: "Customers", href: "/dashboard/customers", icon: <UserCheck /> },
-  { name: "Expenses", href: "/dashboard/expenses", icon: <CreditCard /> },
-  { name: "Reports", href: "/dashboard/reports", icon: <BarChart2 /> },
+  { name: "Dashboard", href: "/", icon: <Grid /> },
+  // { name: "Users & Roles", href: "/dashboard/user", icon: <Users /> },
+  { name: "Categories", href: "/categories", icon: <Layers /> },
+  { name: "Suppliers", href: "/suppliers", icon: <Users /> },
+  { name: "Products", href: "/products", icon: <Box /> },
+  { name: "Customers", href: "/customers", icon: <UserCheck /> },
+  { name: "Orders", href: "/orders", icon: <Clipboard /> },
+  // { name: "Purchases", href: "/dashboard/purchases", icon: <ShoppingCart /> },
+  // { name: "Stock / Inventory", href: "/dashboard/inventory", icon: <Box /> },
+  // { name: "Expenses", href: "/dashboard/expenses", icon: <CreditCard /> },
+  // { name: "Reports", href: "/dashboard/reports", icon: <BarChart2 /> },
+  { name: "Business Settings", href: "/settings", icon: <Settings /> },
 ];
 
 
@@ -30,10 +30,10 @@ export default function Sidebar() {
   const { collapsed, toggleCollapsed } = useSidebar();
 
   return (
-   <div
-  className={`h-screen border-r shadow-md flex flex-col transition-all duration-300 
+    <div
+      className={`h-screen  flex flex-col  border-r shadow-md transition-all duration-300 bg-[var(--sidebar)]
     ${collapsed ? "w-16" : "w-64"}`}
->
+    >
 
       {/* Top Navigation */}
       <SidebarNav collapsed={collapsed} toggleCollapsed={toggleCollapsed} />

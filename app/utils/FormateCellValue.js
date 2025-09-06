@@ -16,7 +16,7 @@ export const getCellValue = (row, col, section) => {
             {row.products.map((p, idx) => (
               <div
                 key={idx}
-                className="p-2 border border-gray-200 rounded-md bg-gray-50"
+                className="p-2 border border-gray-200 rounded-md bg-[var(--card)] text-[var(--card-foreground)]"
               >
                 <strong className="block">{p.product_id?.name || "-"}</strong>
                 <div className="text-sm text-gray-600 flex flex-wrap gap-4 mt-1">

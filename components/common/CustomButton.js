@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 export default function CustomButton({
     label,
     icon,
-    variant = "default",
+    variant = "secondary",
     size = "md",
     className = "",
     ...props
@@ -25,7 +25,7 @@ export default function CustomButton({
         <Button
             variant={variant}
             size={size}
-            className={`flex items-center gap-2 cursor-pointer ${className}`}
+            className={`flex items-center gap-2 p-2 cursor-pointer ${className}`}
             {...props}
         >
             {icon && <span className="flex items-center">{icon}</span>}

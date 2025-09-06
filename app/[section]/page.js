@@ -71,11 +71,11 @@ export default function SectionPage({ params }) {
             label: "Export",
             icon: <FileUp size={16} />,
             onClick: () => console.log("Export clicked"),
-            variant: "outline",
+            variant: "secondary",
           },
           {
-            label: "Add to " + section, icon: <Plus size={16} />, onClick: () => setShowDialog(true)
-            ,
+            label: "Add to " + section, icon: <Plus size={16} />, onClick: () => setShowDialog(true), variant: "destructive"
+
           },
 
         ]}

@@ -1,46 +1,45 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 export default function CustomDialog({
-  triggerText = "Open Dialog",
+  triggerText,
   triggerIcon: TriggerIcon,
   title = "Dialog Title",
   children,
+  open: controlledOpen,
   onOpenChange,
-  defaultOpen = false,
   triggerVariant = "default",
   className = "",
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const [open, setOpen] = useState(false);
 
-  function handleOpenChange(val) {
-    setOpen(val);
+  const currentOpen = isControlled ? controlledOpen : open;
+
+  const handleOpenChange = (val) => {
+    if (!isControlled) setOpen(val);
     if (onOpenChange) onOpenChange(val);
-  }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button variant={triggerVariant}>
-          {TriggerIcon && <TriggerIcon className="mr-2 h-4 w-4" />}
-          {triggerText}
-        </Button>
-      </DialogTrigger>
+    <Dialog open={currentOpen} onOpenChange={handleOpenChange}>
+      {/* Render trigger only if triggerText or triggerIcon is provided */}
+      {(triggerText || TriggerIcon) && (
+        <DialogTrigger asChild>
+          <Button variant={triggerVariant}>
+            {TriggerIcon && <TriggerIcon className="mr-2 h-4 w-4" />}
+            {triggerText}
+          </Button>
+        </DialogTrigger>
+      )}
 
       <DialogContent className={`max-w-lg ${className}`}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        {/* ✅ Injected custom content */}
         <div className="mt-4">{children}</div>
       </DialogContent>
     </Dialog>

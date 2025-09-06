@@ -4,6 +4,7 @@ import { createCategory, deleteCategory, getCategories } from "@/services/catego
 import { createSupplier, deleteSupplier, getSuppliers } from "@/services/suppliers";
 import { createProduct, deleteProduct, getProducts } from "@/services/product";
 import { createOrder, deleteOrder, getOrders } from "@/services/Order";
+import { getAllUsers } from "./user";
 
 export const createApis = {
     customers: createCustomer,
@@ -18,6 +19,7 @@ export const getApis = {
     suppliers: getSuppliers,
     products: getProducts,
     orders: getOrders,
+    users:getAllUsers
 };
 export const deleteApis = {
     customers: deleteCustomer,

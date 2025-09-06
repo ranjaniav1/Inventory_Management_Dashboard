@@ -66,7 +66,7 @@ export const getCellValue = (row, col, section) => {
       case "products_supplied":
         return row.products_supplied?.length
           ? row.products_supplied.map((p, i) =>
-            <span>{p.name}</span>
+            <span key={i}>{p.name}</span>
           )
           : "-";
 

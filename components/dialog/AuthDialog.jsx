@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { AlertCircle, CheckCircle } from "lucide-react";
+import { AlertCircle, CheckCircle, LogIn } from "lucide-react";
 import { Login, Register } from "@/services/user";
 import CustomInput from "../common/CustomInpt";
 import {
@@ -22,6 +22,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { useUser } from "@/app/context/UserContext";
+import CustomButton from "../common/CustomButton";
 
 export default function AuthDialog({ onLoginSuccess }) {
     const [open, setOpen] = useState(false);
@@ -88,7 +89,7 @@ export default function AuthDialog({ onLoginSuccess }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="default">Login</Button>
+                <CustomButton label="Login" icon={<LogIn />} variant="destructive" />
             </DialogTrigger>
 
             <DialogContent className="max-w-lg">
@@ -127,9 +128,9 @@ export default function AuthDialog({ onLoginSuccess }) {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
-                            <Button type="submit" className="w-full" disabled={loading}>
+                            <CustomButton type="submit" label="Submit "  className="w-full" disabled={loading}>
                                 {loading ? "Logging in..." : "Login"}
-                            </Button>
+                            </CustomButton>
                         </form>
                     </TabsContent>
 

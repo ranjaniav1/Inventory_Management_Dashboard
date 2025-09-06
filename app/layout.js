@@ -16,7 +16,7 @@ export default function RootLayout({ children }) {
           <Sidebar />
           <div className="flex flex-1 flex-col  ">
             <Topbar />
-            <main className="container mx-auto px-6 py-6">{children}</main>
+            <main className=" p-4">{children}</main>
           </div>
         </ClientWrapper>
 

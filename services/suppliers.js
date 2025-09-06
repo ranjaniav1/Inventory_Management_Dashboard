@@ -12,7 +12,7 @@ export async function createSupplier(data) {
 
 export async function updateSupplier(id, data) {
   try {
-    const res = await httpAxios.put(`/suppliers/${id}`, data);
+    const res = await httpAxios.patch(`/suppliers/${id}`, data);
     return res.data.data;
   } catch (error) {
     console.error("Error updating supplier:", error);

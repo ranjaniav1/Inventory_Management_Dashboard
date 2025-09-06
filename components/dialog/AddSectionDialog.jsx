@@ -3,16 +3,17 @@
 import { toast } from "react-hot-toast";
 import CustomDialog from "../common/CustomDialog";
 import DynamicForm from "../common/CustomForm";
-import { createApis, getApis } from "@/services";
+import { createApis, getApis, updateApis } from "@/services";
 import { tableConfigs } from "../common/tableConfig";
 import { useEffect, useState } from "react";
 
-export default function AddSectionDialog({ section, onCreated, onClose }) {
+export default function AddSectionDialog({ section, onCreated, onClose, initialData = null }) {
   const config = tableConfigs[section];
   const [formFields, setFormFields] = useState(config?.formFields || []);
   const [suppliers, setSuppliers] = useState([]);
   const [products, setProducts] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const isEdit = Boolean(initialData)
 
   useEffect(() => {
     const fetchOptions = async () => {
@@ -100,8 +101,13 @@ export default function AddSectionDialog({ section, onCreated, onClose }) {
           status: data.status || "pending",
         };
 
-        await createApis.orders(payload);
-        toast.success("Order created successfully");
+        if (isEdit) {
+          await updateApis.orders(initialData._id, payload);
+          toast.success("Order updated successfully");
+        } else {
+          await createApis.orders(payload);
+          toast.success("Order created successfully");
+        }
         onCreated?.();
         onClose?.();
         return;
@@ -109,8 +115,13 @@ export default function AddSectionDialog({ section, onCreated, onClose }) {
 
 
 
-      await createApis[section(data)]
-      toast.success(`${section.slice(0, -1)} created successfully`);
+      if (isEdit) {
+        await updateApis[section](initialData._id, data);
+        toast.success(`${section.slice(0, -1)} updated successfully`);
+      } else {
+        await createApis[section](data);
+        toast.success(`${section.slice(0, -1)} created successfully`);
+      }
       onCreated?.();
       onClose?.();
     } catch (err) {
@@ -120,8 +131,9 @@ export default function AddSectionDialog({ section, onCreated, onClose }) {
   };
 
   return (
-    <CustomDialog open={true} onClose={onClose} title={`Add New ${section.slice(0, -1)}`}>
-      <DynamicForm formFields={formFields} onSubmit={handleSubmit} />
+    <CustomDialog open={true} onOpenChange={onClose} title={`${isEdit ? "Edit" : "Add New"} ${section.slice(0, -1)}`}
+    >
+      <DynamicForm formFields={formFields} onSubmit={handleSubmit} initialValues={initialData || {}} />
     </CustomDialog>
   );
 }

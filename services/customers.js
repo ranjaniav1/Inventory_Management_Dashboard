@@ -12,7 +12,7 @@ export async function createCustomer(data) {
 
 export async function updateCustomer(id, data) {
   try {
-    const response = await httpAxios.put(`/customers/${id}`, data);
+    const response = await httpAxios.patch(`/customers/${id}`, data);
     return response.data.data;
   } catch (error) {
     console.error(`Error updating customer with id ${id}:`, error);

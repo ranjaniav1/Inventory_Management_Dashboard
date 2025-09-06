@@ -10,7 +10,7 @@ export async function createOrder(data) {
   }
 }
 
-export async function updateOrderStatus(id, data) {
+export async function updateOrder(id, data) {
   try {
     const res = await httpAxios.patch(`/orders/${id}`, data);
     return res.data.data;

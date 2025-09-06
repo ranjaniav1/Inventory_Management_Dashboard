@@ -131,9 +131,9 @@ export default function AddSectionDialog({ section, onCreated, onClose, initialD
   };
 
   return (
-    <CustomDialog open={true} onClose={onClose} title={`${isEdit ? "Edit" : "Add New"} ${section.slice(0, -1)}`}
+    <CustomDialog open={true} onOpenChange={onClose} title={`${isEdit ? "Edit" : "Add New"} ${section.slice(0, -1)}`}
     >
-      <DynamicForm formFields={formFields} onSubmit={handleSubmit} initialValues={initialData || []} />
+      <DynamicForm formFields={formFields} onSubmit={handleSubmit} initialValues={initialData || {}} />
     </CustomDialog>
   );
 }

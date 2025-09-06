@@ -14,13 +14,44 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export default function DynamicForm({ formFields = [], initialValues = {}, onSubmit }) {
-  const [formData, setFormData] = useState(initialValues);
+  // 🔹 Normalize initial values (customer_id → _id, products → _id + qty)
+  const [formData, setFormData] = useState(() => {
+    const cleanValues = {};
+
+    for (const key in initialValues) {
+      const val = initialValues[key];
+
+      if (val === "") {
+        cleanValues[key] = undefined;
+      }
+      else if (key === "customer_id" && typeof val === "object" && val._id) {
+        cleanValues[key] = val._id;
+      }
+      // normalize category object → _id
+      else if (key === "category" && typeof val === "object" && val._id) {
+        cleanValues[key] = val._id;
+      }
+      // products array contains nested objects
+      else if (key === "products" && Array.isArray(val)) {
+        cleanValues[key] = val.map((p) => ({
+          product_id:
+            typeof p.product_id === "object" ? p.product_id._id : p.product_id,
+          quantity: p.quantity,
+        }));
+      } else {
+        cleanValues[key] = val;
+      }
+    }
+
+    console.log("🔹 Normalized initialValues:", cleanValues);
+    return cleanValues;
+  });
 
   const handleChange = (name, value) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Multi-product handlers for orders
+  // Multi-product handlers
   const addProductRow = () => {
     setFormData((prev) => ({
       ...prev,
@@ -54,14 +85,16 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
         <div key={field.name} className="flex flex-col space-y-1">
           <Label htmlFor={field.name}>{field.label}</Label>
 
-          {/* 🔹 Multi-product field */}
+          {/* 🔹 Multi-product select */}
           {field.type === "multiProduct" ? (
             <div className="flex flex-col gap-2 border p-2 rounded">
               {formData.products?.map((p, i) => (
                 <div key={i} className="flex gap-2 items-center">
                   <Select
-                    value={p.product_id || ""}
-                    onValueChange={(val) => handleProductChange(i, "product_id", val)}
+                    value={p.product_id ?? undefined}
+                    onValueChange={(val) =>
+                      handleProductChange(i, "product_id", val)
+                    }
                     className="flex-1"
                   >
                     <SelectTrigger>
@@ -80,12 +113,18 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                     type="number"
                     min={1}
                     value={p.quantity}
-                    onChange={(e) => handleProductChange(i, "quantity", e.target.value)}
+                    onChange={(e) =>
+                      handleProductChange(i, "quantity", e.target.value)
+                    }
                     placeholder="Qty"
                     className="w-20"
                   />
 
-                  <Button type="button" variant="destructive" onClick={() => removeProductRow(i)}>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => removeProductRow(i)}
+                  >
                     Remove
                   </Button>
                 </div>
@@ -115,8 +154,11 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
             />
           ) : field.type === "select" ? (
             <Select
-              value={formData[field.name] || ""}
-              onValueChange={(value) => handleChange(field.name, value)}
+              value={formData[field.name] || undefined}
+              onValueChange={(value) => {
+                console.log("🔹 Changed Select:", field.name, value);
+                handleChange(field.name, value);
+              }}
             >
               <SelectTrigger>
                 <SelectValue placeholder={`Select ${field.label}`} />

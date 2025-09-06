@@ -3,7 +3,7 @@ import { createCustomer, deleteCustomer, getCustomers, updateCustomer } from "@/
 import { createCategory, deleteCategory, getCategories, updateCategory } from "@/services/category";
 import { createSupplier, deleteSupplier, getSuppliers, updateSupplier } from "@/services/suppliers";
 import { createProduct, deleteProduct, getProducts, updateProduct } from "@/services/product";
-import { createOrder, deleteOrder, getOrders, updateOrderStatus } from "@/services/Order";
+import { createOrder, deleteOrder, getOrders, updateOrder,  } from "@/services/Order";
 import { getAllUsers } from "./user";
 
 export const createApis = {
@@ -33,5 +33,5 @@ export const updateApis = {
     categories: updateCategory,
     suppliers: updateSupplier,
     products: updateProduct,
-    orders: updateOrderStatus,
+    orders: updateOrder,
 };

@@ -1,8 +1,16 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 
 export default function CustomDialog({
   triggerText,
@@ -26,20 +34,15 @@ export default function CustomDialog({
 
   return (
     <Dialog open={currentOpen} onOpenChange={handleOpenChange}>
-      {/* Render trigger only if triggerText or triggerIcon is provided */}
-      {(triggerText || TriggerIcon) && (
-        <DialogTrigger asChild>
-          <Button variant={triggerVariant}>
-            {TriggerIcon && <TriggerIcon className="mr-2 h-4 w-4" />}
-            {triggerText}
-          </Button>
-        </DialogTrigger>
-      )}
+
 
       <DialogContent className={`max-w-lg ${className}`}>
-        <DialogHeader>
+        <DialogHeader className="flex justify-between items-center">
           <DialogTitle>{title}</DialogTitle>
+
+         
         </DialogHeader>
+
         <div className="mt-4">{children}</div>
       </DialogContent>
     </Dialog>

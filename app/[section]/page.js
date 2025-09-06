@@ -84,7 +84,7 @@ export default function SectionPage({ params }) {
       <CustomTable
         data={data}
         headings={tableConfigs[section]?.headings || []}
-        onEdit={(row) => console.log("Edit:", row)}
+        onEdit={(row) => { setShowDialog({ open: true, row }) }}
         onDelete={handleDelete}
         page={page}
         totalPages={totalPages}
@@ -93,7 +93,7 @@ export default function SectionPage({ params }) {
       />
       {showDialog && (
         <AddSectionDialog
-
+          initialData={showDialog.row}
           section={section}
           onCreated={fetchData}
           onClose={() => setShowDialog(false)}

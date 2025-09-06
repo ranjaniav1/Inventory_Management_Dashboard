@@ -12,7 +12,7 @@ export async function createOrder(data) {
 
 export async function updateOrderStatus(id, data) {
   try {
-    const res = await httpAxios.put(`/orders/${id}`, data);
+    const res = await httpAxios.patch(`/orders/${id}`, data);
     return res.data.data;
   } catch (error) {
     console.error("Error updating order status:", error);

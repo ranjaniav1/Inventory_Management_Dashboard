@@ -1,9 +1,9 @@
 // services/index.js
-import { createCustomer, deleteCustomer, getCustomers } from "@/services/customers";
-import { createCategory, deleteCategory, getCategories } from "@/services/category";
-import { createSupplier, deleteSupplier, getSuppliers } from "@/services/suppliers";
-import { createProduct, deleteProduct, getProducts } from "@/services/product";
-import { createOrder, deleteOrder, getOrders } from "@/services/Order";
+import { createCustomer, deleteCustomer, getCustomers, updateCustomer } from "@/services/customers";
+import { createCategory, deleteCategory, getCategories, updateCategory } from "@/services/category";
+import { createSupplier, deleteSupplier, getSuppliers, updateSupplier } from "@/services/suppliers";
+import { createProduct, deleteProduct, getProducts, updateProduct } from "@/services/product";
+import { createOrder, deleteOrder, getOrders, updateOrderStatus } from "@/services/Order";
 import { getAllUsers } from "./user";
 
 export const createApis = {
@@ -27,4 +27,11 @@ export const deleteApis = {
     suppliers: deleteSupplier,
     products: deleteProduct,
     orders: deleteOrder,
+};
+export const updateApis = {
+    customers: updateCustomer,
+    categories: updateCategory,
+    suppliers: updateSupplier,
+    products: updateProduct,
+    orders: updateOrderStatus,
 };

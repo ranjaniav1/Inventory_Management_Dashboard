@@ -14,7 +14,7 @@ export async function createCategory(data) {
 // Update category
 export async function updateCategory(id, data) {
     try {
-        const response = await httpAxios.put(`/categories/${id}`, data);
+        const response = await httpAxios.patch(`/categories/${id}`, data);
         return response.data.data;
     } catch (error) {
         console.error("Error in updateCategory:", error);

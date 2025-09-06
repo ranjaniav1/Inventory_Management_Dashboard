@@ -12,7 +12,7 @@ export async function createProduct(data) {
 
 export async function updateProduct(id, data) {
   try {
-    const res = await httpAxios.put(`/products/${id}`, data);
+    const res = await httpAxios.patch(`/products/${id}`, data);
     return res.data.data;
   } catch (error) {
     console.error("Error updating product:", error);

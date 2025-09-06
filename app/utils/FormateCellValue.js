@@ -7,26 +7,55 @@ export const getCellValue = (row, col, section) => {
     switch (key) {
       case "customer":
         return row.customer_id?.name || "";
+
       case "product":
-        return row.product_id?.name || "";
+        if (!row.products?.length) return "-";
+
+        return (
+          <div className="flex flex-col gap-2">
+            {row.products.map((p, idx) => (
+              <div
+                key={idx}
+                className="p-2 border border-gray-200 rounded-md bg-gray-50"
+              >
+                <strong className="block">{p.product_id?.name || "-"}</strong>
+                <div className="text-sm text-gray-600 flex flex-wrap gap-4 mt-1">
+                  <span>Qty: {p.quantity ?? 0}</span>
+                  <span>Price: ₹{p.price ?? 0}</span>
+                  <span>Total: ₹{p.total_price ?? 0}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+
       case "qty":
-        return row.quantity ?? "";
-      case "price":
-        return row.price ?? "";
+        // Sum of all product quantities
+        return row.products?.length
+          ? row.products.reduce((sum, p) => sum + (p.quantity || 0), 0)
+          : 0;
+
+     
       case "total_price":
-        return row.total_price ?? "";
+        return row.total_price ?? 0;
+
       case "order_date":
         return formatDate(row.order_date);
+
       case "status":
         return row.status ?? "";
+
       case "created_at":
         return formatDate(row.created_at);
+
       case "updated_at":
         return formatDate(row.updated_at);
+
       default:
         return "";
     }
   }
+
   if (section === "suppliers") {
     switch (key) {
       case "products":
@@ -85,30 +114,7 @@ export const getCellValue = (row, col, section) => {
     }
   }
 
-  if (section === "orders") {
-    switch (key) {
-      case "customer":
-        return row.customer_id?.name || "";
-      case "product":
-        return row.product_id?.name || "";
-      case "qty":
-        return row.quantity ?? "";
-      case "price":
-        return row.price ?? "";
-      case "total_price":
-        return row.total_price ?? "";
-      case "order_date":
-        return formatDate(row.order_date);
-      case "status":
-        return row.status ?? "pending";
-      case "created_at":
-        return formatDate(row.created_at);
-      case "updated_at":
-        return formatDate(row.updated_at);
-      default:
-        return "";
-    }
-  }
+
   // For other sections, default mapping
   if (key.includes("created") || key.includes("updated") || key.includes("date")) {
     return formatDate(row[key]);

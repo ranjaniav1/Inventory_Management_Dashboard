@@ -13,7 +13,7 @@ export default function SectionPage({ params }) {
   const [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-    const [showDialog, setShowDialog] = useState(false);
+  const [showDialog, setShowDialog] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -21,9 +21,11 @@ export default function SectionPage({ params }) {
       if (!apiFn) return;
 
       const res = await apiFn({ page, limit: 10 });
-      const results = res?.results || res?.data || [];
+      // const results = res?.results || res?.data || [];
+      const results = Array.isArray(res) ? res : res?.results || res?.data || [];
+
       setData(results);
-      setTotalPages(res?.totalPages || 1);
+      setTotalPages(Array.isArray(res) ? 1 : res?.totalPages || 1);
     } catch (error) {
       console.error(`Error fetching ${section}:`, error);
       setData([]);
@@ -33,7 +35,7 @@ export default function SectionPage({ params }) {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleDelete = async (row) => {
     try {
@@ -52,7 +54,7 @@ export default function SectionPage({ params }) {
     { label: "Home", href: "/" },
     { label: section.charAt(0).toUpperCase() + section.slice(1) },
   ];
- 
+
   return (
     <div className="p-6">
       <Breadcrumbs
@@ -72,7 +74,7 @@ export default function SectionPage({ params }) {
             variant: "outline",
           },
           {
-            label: "Add to " + section, icon: <Plus size={16} />, onClick:()=>setShowDialog(true)
+            label: "Add to " + section, icon: <Plus size={16} />, onClick: () => setShowDialog(true)
             ,
           },
 
@@ -89,9 +91,9 @@ export default function SectionPage({ params }) {
         onPageChange={setPage}
         section={section}
       />
-       {showDialog && (
+      {showDialog && (
         <AddSectionDialog
-         
+
           section={section}
           onCreated={fetchData}
           onClose={() => setShowDialog(false)}

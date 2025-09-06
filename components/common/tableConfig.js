@@ -2,7 +2,7 @@
 
 export const tableConfigs = {
     products: {
-        headings: ["Name", "SKU", "Purchase Price", , "Selling Price", "Quantity", "Reorder Level", "Supplier", "Category", "Created At", "Updated At", "Actions"],
+        headings: ["Name", "SKU", "Purchase Price",  "Selling Price", "Quantity", "Reorder Level", "Supplier", "Category", "Created At", "Updated At", "Actions"],
         formFields: [
             { name: "name", label: "Product Name", type: "text" },
             { name: "purchase_price", label: "Purchase Price", type: "number" },
@@ -36,7 +36,7 @@ export const tableConfigs = {
         ],
     },
     orders: {
-        headings: ["Customer", "Product", "qty", "Price", "total Price", "Order Date", "Status", "Created At", "Updated At", "Actions"],
+        headings: ["Customer", "Product", "qty",  "total Price", "Order Date", "Status", "Created At", "Updated At", "Actions"],
         formFields: [
             { name: "customer_id", label: "Customer", type: "select",options:[] },
             { name: "products", label: "products", type: "multiProduct" ,options:[]},

@@ -9,7 +9,7 @@ export const tableConfigs = {
             { name: "selling_price", label: "Selling Price", type: "number" },
             { name: "quantity", label: "Quantity", type: "number" },
             { name: "reorder_level", label: "Reorder Level", type: "number" },
-            { name: "category", label: "Category", type: "select",options:[] },
+            { name: "category", label: "Category", type: "select", options: [] },
         ],
     },
     customers: {
@@ -27,14 +27,17 @@ export const tableConfigs = {
         ],
     },
     suppliers: {
-        headings: ["Name", "Email", "Phone", "Products", "Created At", "Updated At", "Actions"],
+        headings: ["Name", "Email", "Phone", "Company", "GSTIN", "Products", "Created At", "Updated At", "Actions"],
         formFields: [
             { name: "name", label: "Supplier Name", type: "text" },
             { name: "email", label: "Email", type: "email" },
             { name: "phone", label: "Phone", type: "tel" },
-            { name: "products_name", label: "Product Supplied", type: "text" },
+            { name: "company_name", label: "Company Name", type: "text" },
+            { name: "gstin", label: "GSTIN", type: "text" },
+           
         ],
     },
+
     orders: {
         headings: ["Customer", "Product", "qty", "total Price", "Order Date", "Status", "Created At", "Updated At", "Actions"],
         formFields: [

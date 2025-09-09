@@ -35,7 +35,7 @@ export const getCellValue = (row, col, section) => {
           ? row.products.reduce((sum, p) => sum + (p.quantity || 0), 0)
           : 0;
 
-     
+
       case "total_price":
         return row.total_price ?? 0;
 
@@ -58,10 +58,7 @@ export const getCellValue = (row, col, section) => {
 
   if (section === "suppliers") {
     switch (key) {
-      case "products":
-        return row.products_name?.length
-          ? row.products_name.map((p, i) => <div key={i}>{p}</div>)
-          : "-";
+     
 
       case "products_supplied":
         return row.products_supplied?.length
@@ -69,7 +66,8 @@ export const getCellValue = (row, col, section) => {
             <span key={i}>{p.name}</span>
           )
           : "-";
-
+      case "company":
+        return row.company_name ?? "-"
       case "created_at":
         return formatDate(row.created_at);
 

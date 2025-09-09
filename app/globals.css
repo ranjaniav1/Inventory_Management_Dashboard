@@ -56,13 +56,25 @@
 
   /* Backgrounds */
   --background: #ebeff2;
-  --foreground: #ffffff;
+  --foreground: #000;
 
   /* navigation  */
   --nav-background: #fff;
   /* card */
-  --card: #ffffff;
-  --card-foreground: #1e1e2f;
+  --card: #ffffff; /* card background */
+  --card-foreground: #1e1e2f; /* text on card */
+  --card-border: #dcdfe8; /* border of cards */
+  --card-hover: #f9f9fa; /* hover bg */
+  --card-selected: #e6e6f0; /* selected row bg */
+
+  /* Muted */
+  --muted: #f0f0f5;
+  --muted-foreground: #888ba3;
+
+  /* Inputs */
+  --input-bg: #ffffff;
+  --input-foreground: #1e1e2f;
+  --input-border: #dcdfe8;
 
   --popover: #ffffff;
   --popover-foreground: #1e1e2f;
@@ -77,16 +89,19 @@
   --sidebar-border: #dcdfe8;
   --sidebar-ring: #a8a8e0;
 
-  /* UI elements */
+  /* Buttons / Primary */
   --primary: #4f53c6;
   --primary-foreground: #ffffff;
+
+  /* Destructive */
+  --destructive: #e74c3c;
+  --destructive-foreground: #ffffff;
+
   --secondary: #6c5ce7;
   --secondary-foreground: #ffffff;
   --accent: #f3a712;
   --accent-foreground: #ffffff;
-  --muted: #f0f0f5;
-  --muted-foreground: #888ba3;
-  --destructive: #e74c3c;
+
   --border: #dcdfe8;
   --input: #ffffff;
   --ring: #a8a8e0;
@@ -97,19 +112,24 @@
   --chart-3: #fd79a8;
   --chart-4: #e17055;
   --chart-5: #ffeaa7;
-
-
 }
 
 .dark {
   /* Backgrounds */
   --background: #1b2e4c;
-  --foreground: #5c66ef;
+  --foreground: #6ab9fb;
   /* navigation  */
   --nav-background: #1b2e4c;
 
   --card: #0c1a3a;
   --card-foreground: #e0e0e0;
+  --card-border: #2a3a5c;
+  --card-hover: #1f2a45;
+  --card-selected: #132147;
+
+  --input-bg: #273859;
+  --input-foreground: #e0e0e0;
+  --input-border: #2a3a5c;
 
   --popover: #273859;
   --popover-foreground: #e0e0e0;
@@ -134,6 +154,7 @@
   --muted: #1f2a45;
   --muted-foreground: #888ba3;
   --destructive: #e74c3c;
+  --destructive-foreground: #ffffff;
   --border: #2a3a5c;
   --input: #273859;
   --ring: #3a4bbd;
@@ -144,6 +165,4 @@
   --chart-3: #fd79a8;
   --chart-4: #e17055;
   --chart-5: #ffeaa7;
-
-  
 }

@@ -56,7 +56,7 @@ export default function SectionPage({ params }) {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-6 space-y-6">
       <Breadcrumbs
         title={`Create and Manage ${section}`}
         items={crumbs}

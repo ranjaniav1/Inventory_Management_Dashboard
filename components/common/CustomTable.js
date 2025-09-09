@@ -26,7 +26,9 @@ export default function CustomTable({
   const [selected, setSelected] = useState([]);
 
   if (!data || data.length === 0) {
-    return <p className="text-center text-gray-500">No data available</p>;
+    return <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-8 text-center text-[var(--muted-foreground)] shadow-md">
+      No data available
+    </div>;
   }
 
   // Toggle a single row
@@ -46,10 +48,10 @@ export default function CustomTable({
   };
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-[var(--border)] shadow">
+    <div className="w-full overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[var(--card)] shadow-sm">
       <Table>
         <TableHeader>
-          <TableRow className="bg-[var(--card)] text-[var(--card-foreground)]">
+          <TableRow className="bg-[var(--muted)] text-[var(--card-foreground)] border-b border-[var(--card-border)]">
             {/* Checkbox Column */}
             <TableHead className="w-[50px]">
               <Checkbox
@@ -63,7 +65,8 @@ export default function CustomTable({
 
             {/* Other Headings */}
             {headings.map((col) => (
-              <TableHead key={col} className="capitalize">
+              <TableHead key={col} className="capitalize px-4 py-3 text-sm font-semibold tracking-wide"
+              >
                 {col}
               </TableHead>
             ))}
@@ -78,9 +81,10 @@ export default function CustomTable({
             return (
               <TableRow
                 key={id}
-                className={`hover:bg-[var(--muted)] transition-colors ${
-                  isChecked ? "bg-[var(--muted)]" : ""
-                }`}
+                className={`border-b border-[var(--card-border)] transition-colors ${isChecked
+                  ? "bg-[var(--card-selected)]"
+                  : "hover:bg-[var(--card-hover)]"
+                  }`}
               >
                 {/* Row Checkbox */}
                 <TableCell className="w-[50px]">
@@ -94,7 +98,7 @@ export default function CustomTable({
                 {headings.map((col) =>
                   col === "Actions" ? (
                     <TableCell key={`${rowIndex}-actions`}>
-                      <div className="inline-flex border rounded overflow-hidden">
+                      <div className="inline-flex border border-[var(--card-border)] rounded-md overflow-hidden">
                         {/* Edit Button */}
                         <CustomButton
                           icon={
@@ -103,7 +107,7 @@ export default function CustomTable({
                           variant="ghost"
                           size="icon"
                           onClick={() => onEdit?.(row)}
-                          className="border-r"
+                          className="border-r border-[var(--card-border)]"
                         />
                         {/* Delete Button */}
                         <CustomButton
@@ -117,7 +121,7 @@ export default function CustomTable({
                       </div>
                     </TableCell>
                   ) : (
-                    <TableCell key={`${rowIndex}-${col}`}>
+                    <TableCell key={`${rowIndex}-${col}`} className="px-4 py-3 text-sm">
                       {getCellValue(row, col, section)}
                     </TableCell>
                   )
@@ -129,8 +133,8 @@ export default function CustomTable({
       </Table>
 
       {/* Pagination Footer */}
-      <div className="flex items-center justify-between px-4 py-3 border-t bg-[var(--card)] text-[var(--card-foreground)]">
-        <p className="text-sm">
+      <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--card-border)] bg-[var(--card)] text-[var(--card-foreground)]">
+        <p className="text-sm text-[var(--muted-foreground)]">
           Page {page} of {totalPages}
         </p>
         <div className="space-x-2">

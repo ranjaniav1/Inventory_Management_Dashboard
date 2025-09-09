@@ -1,44 +1,40 @@
 "use client";
 
-import { Bell, PanelLeft, LogOut, Settings, User } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Bell, PanelLeft, User, Settings } from "lucide-react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSidebar } from "@/app/context/SidebarContext";
 import { ThemeToggle } from "./ThemeToggleButton";
 import { useUser } from "@/app/context/UserContext";
+import CustomInput from "../common/CustomInpt";
 import AuthDialog from "../dialog/AuthDialog";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
 export default function Topbar() {
   const { collapsed, toggleCollapsed } = useSidebar();
-  const { user, setUser } = useUser();
+  const { user } = useUser();
 
   return (
-    <header className="flex items-center justify-between h-16 px-6 border-b shadow-sm   bg-[var(--background)] text-[var(--foreground)] transition-colors duration-300">
-
+    <header className="flex items-center justify-between h-16 px-6 border-b shadow-sm  text-[var(--foreground)] transition-colors duration-300 bg-[var(--nav-background)]">
       {/* Left: Sidebar toggle */}
       <div className="flex items-center gap-1">
         <button
           onClick={toggleCollapsed}
-          className="p-2 rounded hover:bg-[var(--muted)] transition-colors duration-200"
+          className="p-2 rounded bg-[var(--card)] transition-colors duration-200"
         >
-          <PanelLeft />
+          <PanelLeft className="text-[var(--chart-2)] " />
         </button>
+        <CustomInput
+          type="text"
+          placeholder="Search..."
+          className="w-64 h-10"
+        />
       </div>
 
       {/* Right: Search + icons + user */}
       <div className="flex items-center gap-4">
-        <Input type="text" placeholder="Search..." className="w-64" />
-
-        <button className="p-2 rounded border hover:bg-[var(--muted)] transition-colors duration-200">
-          <Bell />
+        <button className="p-2 rounded border  transition-colors duration-200 bg-[var(--card)]">
+          <Bell className="text-[var(--chart-1)]  " />
         </button>
 
         <ThemeToggle />
@@ -97,7 +93,8 @@ export default function Topbar() {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+
       </div>
-    </header >
+    </header>
   );
 }

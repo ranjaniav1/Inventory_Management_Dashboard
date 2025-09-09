@@ -15,7 +15,7 @@ export function ThemeToggle() {
     // Avoid hydration mismatch
     return (
       <button
-        className="p-2 rounded hover:bg-[var(--muted)] border transition"
+        className="p-2 rounded  border transition"
         aria-label="Toggle Theme"
       />
     );
@@ -24,7 +24,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="p-2 rounded hover:bg-[var(--muted)] border transition"
+      className="p-2 rounded-md  border transition text-[var(--chart-3)] bg-[var(--card)] cursor-pointer"
       aria-label="Toggle Theme"
     >
       {theme === "dark" ? <Sun /> : <Moon />}

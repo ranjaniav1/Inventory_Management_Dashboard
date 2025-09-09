@@ -92,13 +92,13 @@ export default function AuthDialog({ onLoginSuccess }) {
                 <CustomButton label="Login" icon={<LogIn />} variant="destructive" />
             </DialogTrigger>
 
-            <DialogContent className="max-w-lg">
+            <DialogContent className="max-w-lg bg-[var(--card)] text-[var(--card-foreground)] shadow-lg rounded-lg">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold">Welcome</DialogTitle>
                 </DialogHeader>
 
-                <Tabs defaultValue="login" className="w-full mt-4">
-                    <TabsList className="grid w-full grid-cols-2">
+                <Tabs defaultValue="login" className="w-full mt-4  ">
+                    <TabsList className="grid w-full grid-cols-2 bg-[var(--sidebar)]">
                         <TabsTrigger value="login">Login</TabsTrigger>
                         <TabsTrigger value="register">Register</TabsTrigger>
                     </TabsList>
@@ -128,7 +128,7 @@ export default function AuthDialog({ onLoginSuccess }) {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
-                            <CustomButton type="submit" label="Submit "  className="w-full" disabled={loading}>
+                            <CustomButton type="submit" label="Submit " className="w-full" disabled={loading}>
                                 {loading ? "Logging in..." : "Login"}
                             </CustomButton>
                         </form>

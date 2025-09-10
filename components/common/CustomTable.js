@@ -65,7 +65,7 @@ export default function CustomTable({
 
             {/* Other Headings */}
             {headings.map((col) => (
-              <TableHead key={col} className="capitalize px-4 py-3 text-sm font-semibold tracking-wide"
+              <TableHead key={col.id} className="capitalize px-4 py-3 text-sm font-semibold tracking-wide"
               >
                 {col}
               </TableHead>

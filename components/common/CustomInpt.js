@@ -4,9 +4,10 @@ import { forwardRef } from "react";
 import { Input } from "@/components/ui/input";
 
 const CustomInput = forwardRef(
-  ({ disabled, type = "text", value, placeholder, required = false, onChange, className }, ref) => {
+  ({ disabled, type = "text", name,value, placeholder, required = false, onChange, className }, ref) => {
     return (
       <Input
+        name={name}
         type={type}
         value={value}
         placeholder={placeholder}

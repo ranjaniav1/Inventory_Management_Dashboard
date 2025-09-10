@@ -27,11 +27,11 @@ const tabs = [
     name: "Orders",
     href: "/orders",
     icon: <Clipboard />,
-    subTabs: [
-      { name: "Sale Invoice", href: "/orders/sale-invoice" },
-      { name: "Purchase Invoice", href: "/orders/purchase-invoice" },
-      { name: "Order/Invoice History", href: "/orders/history" },
-    ],
+    // subTabs: [
+    //   { name: "Sale Invoice", href: "/orders/sale-invoice" },
+    //   { name: "Purchase Invoice", href: "/orders/purchase-invoice" },
+    //   { name: "Order/Invoice History", href: "/orders/history" },
+    // ],
   },
   { name: "Customers", href: "/customers", icon: <UserCheck /> },
   { name: "Suppliers", href: "/suppliers", icon: <Users /> },

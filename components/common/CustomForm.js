@@ -1,76 +1,41 @@
 "use client";
-
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { PlusCircle, Trash2 } from "lucide-react";
 
 export default function DynamicForm({ formFields = [], initialValues = {}, onSubmit }) {
-  // 🔹 Normalize initial values (customer_id → _id, products → _id + qty)
   const [formData, setFormData] = useState(() => {
-    const cleanValues = {};
-
+    const normalized = {};
     for (const key in initialValues) {
       const val = initialValues[key];
-
-      if (val === "") {
-        cleanValues[key] = undefined;
-      }
-      else if (key === "customer_id" && typeof val === "object" && val._id) {
-        cleanValues[key] = val._id;
-      }
-      // normalize category object → _id
-      else if (key === "category" && typeof val === "object" && val._id) {
-        cleanValues[key] = val._id;
-      }
-      // products array contains nested objects
-      else if (key === "products" && Array.isArray(val)) {
-        cleanValues[key] = val.map((p) => ({
-          product_id:
-            typeof p.product_id === "object" ? p.product_id._id : p.product_id,
-          quantity: p.quantity,
-        }));
-      } else {
-        cleanValues[key] = val;
-      }
+      if (key === "customer_id" && val?._id) normalized[key] = val._id;
+      else if (key === "supplier_id" && val?._id) normalized[key] = val._id;
+      else if (key === "items" && Array.isArray(val))
+        normalized[key] = val.map(p => ({ product_id: p.product?._id || p.product_id, quantity: p.quantity }));
+      else normalized[key] = val;
     }
-
-    console.log("🔹 Normalized initialValues:", cleanValues);
-    return cleanValues;
+    return normalized;
   });
 
-  const handleChange = (name, value) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const handleChange = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
 
-  // Multi-product handlers
   const addProductRow = () => {
-    setFormData((prev) => ({
-      ...prev,
-      products: [...(prev.products || []), { product_id: "", quantity: 1 }],
-    }));
+    setFormData(prev => ({ ...prev, items: [...(prev.items || []), { product_id: "", quantity: 1 }] }));
   };
 
   const removeProductRow = (index) => {
-    setFormData((prev) => ({
-      ...prev,
-      products: prev.products.filter((_, i) => i !== index),
-    }));
+    setFormData(prev => ({ ...prev, items: prev.items.filter((_, i) => i !== index) }));
   };
 
   const handleProductChange = (index, key, value) => {
-    setFormData((prev) => {
-      const updated = [...(prev.products || [])];
+    setFormData(prev => {
+      const updated = [...(prev.items || [])];
       updated[index][key] = key === "quantity" ? Number(value) : value;
-      return { ...prev, products: updated };
+      return { ...prev, items: updated };
     });
   };
 
@@ -80,108 +45,129 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {formFields.map((field) => (
-        <div key={field.name} className="flex flex-col space-y-1">
-          <Label htmlFor={field.name}>{field.label}</Label>
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 bg-[var(--card)] text-[var(--card-foreground)] p-6 rounded-xl shadow-md border border-[var(--card-border)]"
+    >
+      {/* Dynamic Fields */}
+      {formFields.map((field) => {
+        if (field.showIf && !field.showIf(formData)) return null;
 
-          {/* 🔹 Multi-product select */}
-          {field.type === "multiProduct" ? (
-            <div className="flex flex-col gap-2 border p-2 rounded">
-              {formData.products?.map((p, i) => (
-                <div key={i} className="flex gap-2 items-center">
-                  <Select
-                    value={p.product_id ?? undefined}
-                    onValueChange={(val) =>
-                      handleProductChange(i, "product_id", val)
-                    }
-                    className="flex-1"
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Product" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {field.options?.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Input
-                    type="number"
-                    min={1}
-                    value={p.quantity}
-                    onChange={(e) =>
-                      handleProductChange(i, "quantity", e.target.value)
-                    }
-                    placeholder="Qty"
-                    className="w-20"
-                  />
-
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={() => removeProductRow(i)}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              ))}
-
-              <Button type="button" onClick={addProductRow} className="mt-2">
-                Add Product
-              </Button>
-            </div>
-          ) : field.type === "text" ||
-            field.type === "number" ||
-            field.type === "email" ||
-            field.type === "tel" ? (
-            <Input
-              id={field.name}
-              type={field.type}
-              value={formData[field.name] || ""}
-              onChange={(e) => handleChange(field.name, e.target.value)}
-              placeholder={field.label}
-            />
-          ) : field.type === "textarea" ? (
-            <Textarea
-              id={field.name}
-              value={formData[field.name] || ""}
-              onChange={(e) => handleChange(field.name, e.target.value)}
-              placeholder={field.label}
-            />
-          ) : field.type === "select" ? (
-            <Select
-              value={formData[field.name] || undefined}
-              onValueChange={(value) => {
-                console.log("🔹 Changed Select:", field.name, value);
-                handleChange(field.name, value);
-              }}
+        return (
+          <div key={field.name} className="flex flex-col space-y-2">
+            <Label
+              htmlFor={field.name}
+              className="text-sm font-medium text-[var(--muted-foreground)]"
             >
-              <SelectTrigger>
-                <SelectValue placeholder={`Select ${field.label}`} />
-              </SelectTrigger>
-              <SelectContent>
-                {field.options?.map((opt) =>
-                  typeof opt === "string" ? (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ) : (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </SelectItem>
-                  )
-                )}
-              </SelectContent>
-            </Select>
-          ) : null}
-        </div>
-      ))}
+              {field.label}
+            </Label>
 
-      <Button type="submit" className="w-full">
+            {field.type === "multiProduct" ? (
+              <div className="flex flex-col gap-3 border border-[var(--border)] rounded-lg p-4 bg-[var(--muted)]">
+                {formData.items?.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex gap-3 items-center bg-[var(--input-bg)] p-3 rounded-lg shadow-sm border border-[var(--input-border)]"
+                  >
+                    <Select
+                      value={item.product_id || ""}
+                      onValueChange={(val) =>
+                        handleProductChange(i, "product_id", val)
+                      }
+                      className="flex-1"
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Product" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.options?.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    <Input
+                      type="number"
+                      min={1}
+                      value={item.quantity}
+                      onChange={(e) =>
+                        handleProductChange(i, "quantity", e.target.value)
+                      }
+                      placeholder="Qty"
+                      className="w-24"
+                    />
+
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="destructive"
+                      onClick={() => removeProductRow(i)}
+                      className="rounded-full"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  onClick={addProductRow}
+                  variant="outline"
+                  className="flex items-center gap-2 border-dashed border-[var(--border)] text-[var(--primary)] hover:bg-[var(--primary)]/10"
+                >
+                  <PlusCircle className="h-4 w-4" />
+                  Add Product
+                </Button>
+              </div>
+            ) : field.type === "select" ? (
+              <Select
+                value={formData[field.name] || ""}
+                onValueChange={(val) => handleChange(field.name, val)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={`Select ${field.label}`} />
+                </SelectTrigger>
+                <SelectContent>
+                  {field.options?.map((opt) =>
+                    typeof opt === "string" ? (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ) : (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    )
+                  )}
+                </SelectContent>
+              </Select>
+            ) : field.type === "textarea" ? (
+              <Textarea
+                value={formData[field.name] || ""}
+                onChange={(e) => handleChange(field.name, e.target.value)}
+                placeholder={`Enter ${field.label}`}
+                className="rounded-lg bg-[var(--input-bg)] text-[var(--input-foreground)] border border-[var(--input-border)]"
+              />
+            ) : (
+              <Input
+                id={field.name}
+                type={field.type}
+                value={formData[field.name] || ""}
+                onChange={(e) => handleChange(field.name, e.target.value)}
+                placeholder={field.label}
+                className="rounded-lg bg-[var(--input-bg)] text-[var(--input-foreground)] border border-[var(--input-border)]"
+              />
+            )}
+          </div>
+        );
+      })}
+
+      {/* Submit */}
+      <Button
+        type="submit"
+        className="w-full bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 rounded-lg py-2 font-medium shadow-md"
+      >
         Submit
       </Button>
     </form>

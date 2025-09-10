@@ -4,47 +4,35 @@ export const getCellValue = (row, col, section) => {
   // Convert column heading to key
   const key = typeof col === "string" ? col.toLowerCase().replace(/\s/g, "_") : col.id;
 
+  console.log("getCellValue → row:", row);
+  console.log("getCellValue → key:", key, "section:", section);
+  // ---------- ORDERS SECTION ----------
   if (section === "orders") {
     switch (key) {
-      case "order_no":
+
       case "order_number":
         return row.order_number ?? "-";
 
       case "type":
         return row.type ?? "-";
 
-      case "customer_supplier":
-      case "customer_/_supplier": // fix for converted heading
-        // show customer for sale, supplier for purchase
-        if (row.type === "sale") return row.customer?.name ?? "-";
-        if (row.type === "purchase") return row.supplier?.name ?? "-";
-        return "-";
+      case "customer":
+
+        return row.customer?.name ?? "-";
+      case "supplier":
+         return row.supplier?.name ?? "-";
 
       case "items":
         if (!row.items?.length) return "-";
-
-        return (
-          <div className="grid grid-cols-3 gap-2">
-            {row.items.map((item, idx) => (
-              <div
-                key={idx}
-                className=" rounded-md  text-[var(--card-foreground)]"
-              >
-                <strong className="block">{item.product?.name || "-"}</strong>
-               
-              </div>
-            ))}
-          </div>
-        );
+        // Join all product names for display
+        return row.items.map(item => item.product?.name || "-").join(", ");
 
       case "subtotal":
         return row.subtotal ?? 0;
 
-      case "discount":
       case "discount_total":
         return row.discount_total ?? 0;
 
-      case "tax":
       case "tax_total":
         return row.tax_total ?? 0;
 
@@ -54,11 +42,9 @@ export const getCellValue = (row, col, section) => {
       case "payment_type":
         return row.payment_type ?? "-";
 
-      case "status":
       case "payment_status":
         return row.payment_status ?? "-";
 
-      case "order_date":
       case "invoice_date":
         return formatDate(row.invoice_date);
 
@@ -76,54 +62,74 @@ export const getCellValue = (row, col, section) => {
     }
   }
 
-  // Suppliers section
+
+  // ---------- SUPPLIERS SECTION ----------
   if (section === "suppliers") {
     switch (key) {
       case "products_supplied":
-        return row.products_supplied?.length
-          ? row.products_supplied.map((p, i) => <span key={i}>{p.name}</span>)
-          : "-";
+        return row.name ?? "-"
+
       case "company":
+      case "company_name":
         return row.company_name ?? "-";
+
       case "created_at":
         return formatDate(row.created_at);
+
       case "updated_at":
         return formatDate(row.updated_at);
+
       default:
         return row[key] ?? "-";
     }
   }
 
-  // Products section
+  // ---------- PRODUCTS SECTION ----------
   if (section === "products") {
     switch (key) {
       case "name":
-        return row.name ?? "";
+        return row.name ?? "-";
+
       case "category":
-        return row.category?.name ?? "-"; // nested object
+        return row.category ?? "-";
+
       case "supplier":
-        return row.supplier?.name ?? "-"; // nested object
-      case "unit":
-        return row.unit ?? "-";
+        return row.supplier ?? "-";
+
+      case "opening_stock":
+        return row.opening_stock ?? 0;
+
       case "current_stock":
         return row.current_stock ?? 0;
+
+      case "reorder_level":
+        return row.reorder_level ?? 0;
+
       case "purchase_price":
         return row.purchase_price ?? 0;
+
       case "brand":
         return row.brand ?? "-";
+
+      case "description":
+        return row.description ?? "-";
+
       case "created_at":
         return formatDate(row.created_at);
+
       case "updated_at":
         return formatDate(row.updated_at);
+
       default:
         return row[key] ?? "-";
     }
   }
 
-  // Default date formatting
+  // ---------- DEFAULT DATE HANDLING ----------
   if (key.includes("created") || key.includes("updated") || key.includes("date")) {
     return formatDate(row[key]);
   }
 
-  return String(row[key] ?? "");
+  // ---------- FALLBACK ----------
+  return String(row[key] ?? "-");
 };

@@ -5,9 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import CustomTable from "@/components/common/CustomTable";
 import Breadcrumbs from "@/components/common/CusromBreadcrumps";
 import { Download, FileUp, Plus } from "lucide-react";
-import AddSectionDialog from "@/components/dialog/AddSectionDialog";
 import { deleteApis, getApis } from "@/services";
-import AddProductForm from "@/components/ProductForm";
+import AddSectionForm from "@/components/dialog/AddSectionDialog";
 
 export default function SectionPage({ params }) {
   const { section } = useParams();
@@ -24,7 +23,6 @@ export default function SectionPage({ params }) {
       if (!apiFn) return;
 
       const res = await apiFn({ page, limit: 10 });
-      // const results = res?.results || res?.data || [];
       const results = Array.isArray(res) ? res : res?.results || res?.data || [];
 
       setData(results);
@@ -80,13 +78,8 @@ export default function SectionPage({ params }) {
             label: section === "products" ? "Add Product" : "Add to " + section,
             icon: <Plus size={16} />,
             onClick: () => {
-              setEditData(null)
-              if (section === "products" ) {
-                setShowForm(true)
-              } else {
-                // Open dialog for other sections
-                setShowDialog(true);
-              }
+              setEditData(null);
+              setShowForm(true);
             },
             variant: "destructive",
           },
@@ -94,54 +87,33 @@ export default function SectionPage({ params }) {
         ]}
       />
 
-      {/* 🔹 If Products → show form or table */}
-      {section === "products" && showForm ? (
-        <AddProductForm
+      {showForm ? (
+        <AddSectionForm
+          section={section}
           initialData={editData}
-          onSuccess={async () => {
+          onCreated={async () => {
             await fetchData();
             setShowForm(false);
-            setEditData(null)
+            setEditData(null);
           }}
           onCancel={() => {
-            setShowForm(false)
-            setEditData(null)
-          }
-          }
+            setShowForm(false);
+            setEditData(null);
+          }}
         />
       ) : (
         <CustomTable
-          data={data}
           headings={tableConfigs[section]?.headings || []}
+          data={data}
+          onAdd={() => {
+            setEditData(null);
+            setShowForm(true);
+          }}
           onEdit={(row) => {
             setEditData(row);
-            if (section === "products") {
-              setShowForm(true);
-            } else {
-              setShowDialog(true);
-            }
-          }} onDelete={handleDelete}
-          page={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
-          section={section}
-        />
-      )}
-
-      {/* 🔹 Dialog for non-products */}
-      {showDialog && section !== "products" && (
-        <AddSectionDialog
-          initialData={showDialog.row}
-          section={section}
-          onCreated={async () => {
-            await fetchData();
-            setShowDialog(false);
-            setEditData(null);
+            setShowForm(true);
           }}
-          onClose={() => {
-            setShowDialog(false);
-            setEditData(null);
-          }}
+          onDelete={handleDelete}
         />
       )}
     </div>

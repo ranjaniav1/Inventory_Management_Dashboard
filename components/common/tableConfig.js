@@ -7,11 +7,12 @@ export const tableConfigs = {
 
         formFields: [
             { name: "name", label: "Product Name", type: "text", required: true },
-            { name: "category", label: "Category", type: "select", options: [] },
-            { name: "supplier", label: "Supplier", type: "select", options: [] },
+            { name: "category", label: "Category", type: "select", options: [],required:true },
+            { name: "supplier", label: "Supplier", type: "select", options: [],required:true },
             { name: "opening_stock", label: "Opening Stock", type: "number" },
             { name: "current_stock", label: "Current Stock", type: "number" },
             { name: "reorder_level", label: "Reorder Level", type: "number" },
+            { name: "purchase_price", label: "Purchase Price", type: "number",required:true },
             { name: "description", label: "Description", type: "textarea" },
             { name: "brand", label: "Brand", type: "text" },
         ],
@@ -31,7 +32,7 @@ export const tableConfigs = {
         ],
     },
     suppliers: {
-        headings: ["Name", "Email", "Phone", "Company", "GSTIN", "Products", "Created At", "Updated At", "Actions"],
+        headings: ["Name", "Email", "Phone", "Company Name", "GSTIN", "Products Supplied", "Created At", "Updated At", "Actions"],
         formFields: [
             { name: "name", label: "Supplier Name", type: "text" },
             { name: "email", label: "Email", type: "email" },
@@ -43,7 +44,7 @@ export const tableConfigs = {
     },
 
     orders: {
-        headings: ["Order No","Type","Customer / Supplier","Items","Subtotal","Discount","Tax","Grand Total","Payment Type", "Order Date", "Status", "Created At", "Updated At", "Actions"],
+        headings: ["Order number", "Type", "Customer / Supplier", "Items", "Subtotal", "Discount total", "Tax total", "Grand Total", "Payment Type", "Invoice Date", "Payment Status", "Created At", "Updated At", "Actions"],
         formFields: [
             {
                 name: "type",
@@ -59,14 +60,12 @@ export const tableConfigs = {
                 label: "Customer",
                 type: "select",
                 options: [], // fill dynamically from API
-                showIf: (form) => form.type === "sale", // only show for sale
             },
             {
                 name: "supplier_id",
                 label: "Supplier",
                 type: "select",
                 options: [], // fill dynamically from API
-                showIf: (form) => form.type === "purchase", // only show for purchase
             },
             {
                 name: "state_of_supply",
@@ -83,22 +82,7 @@ export const tableConfigs = {
                 name: "payment_type",
                 label: "Payment Type",
                 type: "select",
-                options: [
-                    { value: "cash", label: "Cash" },
-                    { value: "bank", label: "Bank Transfer" },
-                    { value: "upi", label: "UPI" },
-                    { value: "card", label: "Credit/Debit Card" },
-                ],
-            },
-            {
-                name: "status",
-                label: "Status",
-                type: "select",
-                options: [
-                    { value: "pending", label: "Pending" },
-                    { value: "shipped", label: "Shipped" },
-                    { value: "delivered", label: "Delivered" },
-                ],
+                options: [], //will fetch 
             },
             {
                 name: "notes",
@@ -109,12 +93,13 @@ export const tableConfigs = {
     },
     users: {
         headings: ["Name", "Business Name", "Role", "Email", "Status", "Created At", "Updated At", "Actions"],
+        formFields: [
+            { name: "name", label: "Full Name", type: "text" },
+            { name: "businessName", label: "Business Name", type: "text" },
+            { name: "role", label: "Role", type: "select", options: ["Admin", "Manager", "User"] },
+            { name: "email", label: "Email", type: "email" },
+            { name: "status", label: "Status", type: "select", options: ["Active", "Inactive"] },
+        ]
     },
-    formFields: [
-        { name: "name", label: "Full Name", type: "text" },
-        { name: "businessName", label: "Business Name", type: "text" },
-        { name: "role", label: "Role", type: "select", options: ["Admin", "Manager", "User"] },
-        { name: "email", label: "Email", type: "email" },
-        { name: "status", label: "Status", type: "select", options: ["Active", "Inactive"] },
-    ]
+
 };

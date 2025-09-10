@@ -64,12 +64,15 @@ export default function CustomTable({
             </TableHead>
 
             {/* Other Headings */}
-            {headings.map((col) => (
-              <TableHead key={col.id} className="capitalize px-4 py-3 text-sm font-semibold tracking-wide"
+            {headings.map((col, index) => (
+              <TableHead
+                key={typeof col === "string" ? `${col}-${index}` : col.id || index}
+                className="capitalize px-4 py-3 text-sm font-semibold tracking-wide"
               >
                 {col}
               </TableHead>
             ))}
+
           </TableRow>
         </TableHeader>
 
@@ -97,7 +100,7 @@ export default function CustomTable({
                 {/* Data cells */}
                 {headings.map((col) =>
                   col === "Actions" ? (
-                    <TableCell key={`${rowIndex}-actions`}>
+                    <TableCell key={`${rowIndex}-${col}-actions`}>
                       <div className="inline-flex border border-[var(--card-border)] rounded-md overflow-hidden">
                         {/* Edit Button */}
                         <CustomButton

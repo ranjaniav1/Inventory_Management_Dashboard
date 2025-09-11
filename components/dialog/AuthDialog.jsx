@@ -92,7 +92,7 @@ export default function AuthDialog({ onLoginSuccess }) {
                 <CustomButton label="Login" icon={<LogIn />} variant="destructive" />
             </DialogTrigger>
 
-            <DialogContent className="max-w-lg bg-[var(--card)] text-[var(--card-foreground)] shadow-lg rounded-lg">
+            <DialogContent className="bg-[var(--card)] text-[var(--card-foreground)] rounded-md shadow-lg">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-semibold">Welcome</DialogTitle>
                 </DialogHeader>

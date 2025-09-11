@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { tableConfigs } from "@/components/common/tableConfig";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import CustomTable from "@/components/common/CustomTable";
 import Breadcrumbs from "@/components/common/CusromBreadcrumps";
 import { Download, FileUp, Plus } from "lucide-react";
-import AddSectionDialog from "@/components/dialog/AddSectionDialog";
 import { deleteApis, getApis } from "@/services";
+import AddSectionForm from "@/components/dialog/AddSectionDialog";
 
 export default function SectionPage({ params }) {
   const { section } = useParams();
@@ -14,6 +14,8 @@ export default function SectionPage({ params }) {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [showDialog, setShowDialog] = useState(false);
+  const [showForm, setShowForm] = useState(false); // ⬅️ for products route
+  const [editData, setEditData] = useState(null);  // ⬅️ store row for editing
 
   const fetchData = useCallback(async () => {
     try {
@@ -21,7 +23,6 @@ export default function SectionPage({ params }) {
       if (!apiFn) return;
 
       const res = await apiFn({ page, limit: 10 });
-      // const results = res?.results || res?.data || [];
       const results = Array.isArray(res) ? res : res?.results || res?.data || [];
 
       setData(results);
@@ -56,7 +57,7 @@ export default function SectionPage({ params }) {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-6 space-y-6">
       <Breadcrumbs
         title={`Create and Manage ${section}`}
         items={crumbs}
@@ -74,29 +75,49 @@ export default function SectionPage({ params }) {
             variant: "secondary",
           },
           {
-            label: "Add to " + section, icon: <Plus size={16} />, onClick: () => setShowDialog(true), variant: "destructive"
-
+            label: section === "products" ? "Add Product" : "Add to " + section,
+            icon: <Plus size={16} />,
+            onClick: () => {
+              setEditData(null);
+              setShowForm(true);
+            },
+            variant: "destructive",
           },
 
         ]}
       />
 
-      <CustomTable
-        data={data}
-        headings={tableConfigs[section]?.headings || []}
-        onEdit={(row) => { setShowDialog({ open: true, row }) }}
-        onDelete={handleDelete}
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        section={section}
-      />
-      {showDialog && (
-        <AddSectionDialog
-          initialData={showDialog.row}
+      {showForm ? (
+        <AddSectionForm
           section={section}
-          onCreated={fetchData}
-          onClose={() => setShowDialog(false)}
+          initialData={editData}
+          onCreated={async () => {
+            await fetchData();
+            setShowForm(false);
+            setEditData(null);
+          }}
+          onCancel={() => {
+            setShowForm(false);
+            setEditData(null);
+          }}
+        />
+      ) : (
+        <CustomTable
+          headings={tableConfigs[section]?.headings || []}
+          data={data}
+          section={section}
+          onAdd={() => {
+            setEditData(null);
+            setShowForm(true);
+          }}
+          onEdit={(row) => {
+            setEditData(row);
+            setShowForm(true);
+          }}
+          onDelete={handleDelete}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
         />
       )}
     </div>

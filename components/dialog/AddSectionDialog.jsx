@@ -1,139 +1,146 @@
 "use client";
 
-import { toast } from "react-hot-toast";
-import CustomDialog from "../common/CustomDialog";
-import DynamicForm from "../common/CustomForm";
-import { createApis, getApis, updateApis } from "@/services";
-import { tableConfigs } from "../common/tableConfig";
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
+import DynamicForm from "../common/CustomForm";
+import { tableConfigs } from "../common/tableConfig";
+import { createApis, getApis, updateApis } from "@/services";
 
-export default function AddSectionDialog({ section, onCreated, onClose, initialData = null }) {
-  const config = tableConfigs[section];
-  const [formFields, setFormFields] = useState(config?.formFields || []);
-  const [suppliers, setSuppliers] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [customers, setCustomers] = useState([]);
-  const isEdit = Boolean(initialData)
+export default function AddSectionForm({
+  section,
+  onCreated,
+  onCancel,
+  initialData = null,
+}) {
+  const [formFields, setFormFields] = useState([]);
+  const [orderType, setOrderType] = useState(initialData?.type || "sale");
 
-  useEffect(() => {
-    const fetchOptions = async () => {
+  const loadOptions = async () => {
+    let fields = tableConfigs[section]?.formFields || [];
+
+    if (section === "products") {
       try {
-        if (section === "products") {
-          const [categoriesRes, suppliersRes] = await Promise.all([
-            getApis.categories({ limit: 100 }),
-            getApis.suppliers({ limit: 100 }),
-          ]);
+        const [categoriesRes, suppliersRes] = await Promise.all([
+          getApis.categories({ page: 1, limit: 100 }),
+          getApis.suppliers({ page: 1, limit: 100 }),
+        ]);
 
-          const categories = categoriesRes?.results?.map(cat => ({
-            value: cat._id,
-            label: cat.name,
-          })) || [];
+        const categories = categoriesRes?.results || [];
+        const suppliers = suppliersRes?.results || [];
 
-          const allSuppliers = suppliersRes?.results || [];
-
-          setFormFields(prev =>
-            prev.map(f => (f.name === "category" ? { ...f, options: categories } : f))
-          );
-
-          setSuppliers(allSuppliers);
-        }
-
-        if (section === "orders") {
-          const [productsRes, customersRes] = await Promise.all([
-            getApis.products({ limit: 100 }),
-            getApis.customers({ limit: 100 }),
-          ]);
-
-          const productsOptions = productsRes.results.map(p => ({
-            value: p._id,
-            label: p.name,
-          }));
-
-          const customersOptions = customersRes.results.map(c => ({
-            value: c._id,
-            label: c.name,
-          }));
-
-          setProducts(productsOptions);
-          setCustomers(customersOptions);
-
-          setFormFields(prev =>
-            prev.map(f => {
-              if (f.name === "products") return { ...f, options: productsOptions };
-              if (f.name === "customer_id") return { ...f, options: customersOptions };
-              return f;
-            })
-          );
-        }
+        fields = fields.map((f) =>
+          f.name === "category"
+            ? {
+              ...f,
+              options: categories.map((c) => ({
+                label: c.name,
+                value: c._id,
+              })),
+            }
+            : f.name === "supplier"
+              ? {
+                ...f,
+                options: suppliers.map((s) => ({
+                  label: s.name,
+                  value: s._id,
+                })),
+              }
+              : f
+        );
       } catch (err) {
-        console.error("Error fetching options:", err);
+        console.error("Error loading categories/suppliers:", err);
+        toast.error("Failed to load categories or suppliers");
       }
-    };
+    }
 
-    fetchOptions();
-  }, [section]);
+    if (section === "orders") {
+      const [customers, suppliers, products] = await Promise.all([
+        getApis.customers({ page: 1, limit: 100 }),
+        getApis.suppliers({ page: 1, limit: 100 }),
+        getApis.products({ page: 1, limit: 100 }),
+      ]);
+
+      const customerRes = customers?.results || [];
+      const suppliersRes = suppliers?.results || [];
+      const productRes = products?.results || [];
+
+      fields = fields.map((f) =>
+        f.name === "customer_id"
+          ? {
+            ...f,
+            options: customerRes.map((c) => ({ label: c.name, value: c._id })),
+          }
+          : f.name === "supplier_id"
+            ? {
+              ...f,
+              options: suppliersRes.map((s) => ({ label: s.name, value: s._id })),
+            }
+            : f.name === "items"
+              ? {
+                ...f,
+                type: "multiProduct",
+                options: productRes.map((p) => ({ label: p.name, value: p._id })),
+              }
+              : f
+      );
+
+      // filter based on order type
+      fields = fields.filter((f) => {
+        if (f.name === "customer_id" && orderType !== "sale") return false;
+        if (f.name === "supplier_id" && orderType !== "purchase") return false;
+        return true;
+      });
+    }
+
+
+
+
+    setFormFields(fields);
+  };
+  useEffect(() => {
+
+    loadOptions();
+  }, [section, orderType]);
 
   const handleSubmit = async (data) => {
     try {
-      if (section === "products") {
-        if (!data.name || !data.category) {
-          toast.error("Product Name and Category are required");
-          return;
-        }
-        // Auto-assign supplier based on product name
-        const supplier = suppliers.find(sup => sup.products_name.includes(data.name));
-        if (supplier) data.supplier = supplier._id;
-      }
-
-      if (section === "orders") {
-        if (!data.customer_id || !data.products?.length) {
-          toast.error("Customer and products are required");
-          return;
-        }
-
-        // Prepare payload
-        const payload = {
-          customer_id: data.customer_id,
-          products: data.products.map(p => ({
-            product_id: p.product_id,
-            quantity: p.quantity,
-          })),
-          status: data.status || "pending",
-        };
-
-        if (isEdit) {
-          await updateApis.orders(initialData._id, payload);
-          toast.success("Order updated successfully");
-        } else {
-          await createApis.orders(payload);
-          toast.success("Order created successfully");
-        }
-        onCreated?.();
-        onClose?.();
+      if (section === "orders" && !data.items?.length) {
+        toast.error("Order must have at least one item");
         return;
       }
 
-
-
-      if (isEdit) {
+      if (initialData?._id) {
         await updateApis[section](initialData._id, data);
-        toast.success(`${section.slice(0, -1)} updated successfully`);
+        toast.success("Updated successfully");
       } else {
         await createApis[section](data);
-        toast.success(`${section.slice(0, -1)} created successfully`);
+        toast.success("Created successfully");
       }
-      onCreated?.();
-      onClose?.();
+      onCreated();
     } catch (err) {
       console.error(err);
-      toast.error("Failed to create record");
+      toast.error("Something went wrong");
     }
   };
 
   return (
-    <CustomDialog open={true} onOpenChange={onClose} title={`${isEdit ? "Edit" : "Add New"} ${section.slice(0, -1)}`}
-    >
-      <DynamicForm formFields={formFields} onSubmit={handleSubmit} initialValues={initialData || {}} />
-    </CustomDialog>
+    <DynamicForm
+      formFields={formFields}
+      onSubmit={handleSubmit}
+      onCancel={onCancel}
+      initialValues={
+        initialData
+          ? {
+            ...initialData,
+            category: initialData.category?._id || initialData.category,
+            supplier: initialData.supplier?._id || initialData.supplier,
+          }
+          : null
+      }
+      onFieldChange={(name, value) => {
+        if (name == "type") {
+          setOrderType(value)
+        }
+      }} />
   );
 }

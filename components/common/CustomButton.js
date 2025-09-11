@@ -25,7 +25,7 @@ export default function CustomButton({
         <Button
             variant={variant}
             size={size}
-            className={`flex items-center gap-2 p-2 cursor-pointer ${className}`}
+            className={`flex items-center gap-2 p-2 rounded border cursor-pointer ${className}`}
             {...props}
         >
             {icon && <span className="flex items-center">{icon}</span>}

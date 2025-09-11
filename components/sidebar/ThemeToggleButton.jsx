@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { useEffect, useState } from "react";
+import CustomButton from "../common/CustomButton";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -13,21 +14,20 @@ export function ThemeToggle() {
 
   if (!mounted) {
     // Avoid hydration mismatch
-    return (
-      <button
-        className="p-2 rounded  border transition"
-        aria-label="Toggle Theme"
-      />
-    );
+    return <CustomButton aria-label="Toggle Theme"
+      ia-label="Toggle Theme"
+    />;
+
   }
 
   return (
-    <button
+    <CustomButton
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="p-2 rounded-md  border transition text-[var(--chart-3)] bg-[var(--card)] cursor-pointer"
+      icon={theme === "dark" ? <Sun /> : <Moon />}
+      className="p-2 rounded-md border bg-[var(--card)] text-[var(--chart-3)] cursor-pointer"
       aria-label="Toggle Theme"
-    >
-      {theme === "dark" ? <Sun /> : <Moon />}
-    </button>
+     
+      variant="default"
+    />
   );
 }

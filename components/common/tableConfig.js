@@ -29,7 +29,7 @@ export const tableConfigs = {
     categories: {
         headings: ["Name", "Created At", "Updated At", "Actions"],
         formFields: [
-            { name: "name", label: "Category Name", type: "text" },
+            { name: "name", label: "Category Name", type: "text",required:true },
         ],
     },
     suppliers: {

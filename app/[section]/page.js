@@ -105,6 +105,7 @@ export default function SectionPage({ params }) {
         <CustomTable
           headings={tableConfigs[section]?.headings || []}
           data={data}
+          section={section}
           onAdd={() => {
             setEditData(null);
             setShowForm(true);
@@ -114,6 +115,9 @@ export default function SectionPage({ params }) {
             setShowForm(true);
           }}
           onDelete={handleDelete}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
         />
       )}
     </div>

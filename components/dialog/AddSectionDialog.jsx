@@ -13,6 +13,7 @@ export default function AddSectionForm({
   initialData = null,
 }) {
   const [formFields, setFormFields] = useState([]);
+  const [orderType, setOrderType] = useState(initialData?.type || "sale");
 
   const loadOptions = async () => {
     let fields = tableConfigs[section]?.formFields || [];
@@ -52,23 +53,46 @@ export default function AddSectionForm({
       }
     }
 
-    // if (section === "orders") {
-    //   const [customers, suppliers, products] = await Promise.all([
-    //     getApis("customers"),
-    //     getApis("suppliers"),
-    //     getApis("products")
-    //   ]);
+    if (section === "orders") {
+      const [customers, suppliers, products] = await Promise.all([
+        getApis.customers({ page: 1, limit: 100 }),
+        getApis.suppliers({ page: 1, limit: 100 }),
+        getApis.products({ page: 1, limit: 100 }),
+      ]);
 
-    //   fields = fields.map((f) =>
-    //     f.name === "customer_id"
-    //       ? { ...f, options: customers.results.map((c) => ({ label: c.name, value: c._id })) }
-    //       : f.name === "supplier_id"
-    //         ? { ...f, options: suppliers.data.map((s) => ({ label: s.name, value: s._id })) }
-    //         : f.name === "items"
-    //           ? { ...f, options: products.data.map((p) => ({ label: p.name, value: p._id })) }
-    //           : f
-    //   );
-    // }
+      const customerRes = customers?.results || [];
+      const suppliersRes = suppliers?.results || [];
+      const productRes = products?.results || [];
+
+      fields = fields.map((f) =>
+        f.name === "customer_id"
+          ? {
+            ...f,
+            options: customerRes.map((c) => ({ label: c.name, value: c._id })),
+          }
+          : f.name === "supplier_id"
+            ? {
+              ...f,
+              options: suppliersRes.map((s) => ({ label: s.name, value: s._id })),
+            }
+            : f.name === "items"
+              ? {
+                ...f,
+                type: "multiProduct",
+                options: productRes.map((p) => ({ label: p.name, value: p._id })),
+              }
+              : f
+      );
+
+      // filter based on order type
+      fields = fields.filter((f) => {
+        if (f.name === "customer_id" && orderType !== "sale") return false;
+        if (f.name === "supplier_id" && orderType !== "purchase") return false;
+        return true;
+      });
+    }
+
+
 
 
     setFormFields(fields);
@@ -76,7 +100,7 @@ export default function AddSectionForm({
   useEffect(() => {
 
     loadOptions();
-  }, [section]);
+  }, [section, orderType]);
 
   const handleSubmit = async (data) => {
     try {
@@ -112,6 +136,11 @@ export default function AddSectionForm({
             supplier: initialData.supplier?._id || initialData.supplier,
           }
           : null
-      } />
+      }
+      onFieldChange={(name, value) => {
+        if (name == "type") {
+          setOrderType(value)
+        }
+      }} />
   );
 }

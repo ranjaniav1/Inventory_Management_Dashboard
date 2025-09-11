@@ -1,11 +1,18 @@
 import formatDate from "./FormateDate";
+export const normalizeKey = (col) => {
+  return (typeof col === "string"
+    ? col.toLowerCase().replace(/[\s/]+/g, "_")   // Replace spaces and slashes with underscores
+    : col.id
+  );
+};
 
 export const getCellValue = (row, col, section) => {
   // Convert column heading to key
-  const key = typeof col === "string" ? col.toLowerCase().replace(/\s/g, "_") : col.id;
-
-  console.log("getCellValue → row:", row);
-  console.log("getCellValue → key:", key, "section:", section);
+  const key = normalizeKey(col);
+  // Debug log to inspect problematic fields
+  if (section === "orders" && (key === "customer" || key === "items")) {
+    console.log(`DEBUG getCellValue: key=${key}`, row[key]);
+  }
   // ---------- ORDERS SECTION ----------
   if (section === "orders") {
     switch (key) {
@@ -16,16 +23,17 @@ export const getCellValue = (row, col, section) => {
       case "type":
         return row.type ?? "-";
 
-      case "customer":
 
+      case "customer":
         return row.customer?.name ?? "-";
-      case "supplier":
-         return row.supplier?.name ?? "-";
+
 
       case "items":
         if (!row.items?.length) return "-";
-        // Join all product names for display
-        return row.items.map(item => item.product?.name || "-").join(", ");
+        return row.items
+          .map(item => item.product?.name ?? "Unknown Product")
+          .join(", ");
+
 
       case "subtotal":
         return row.subtotal ?? 0;

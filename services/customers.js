@@ -35,6 +35,7 @@ export async function getCustomers({ page=1, limit=10}) {
     const response = await httpAxios.get("/customers", {
       params: { page, limit }
     });
+    console.log("customer",response)
     return response.data.data;
   } catch (error) {
     console.error("Error fetching customers:", error);

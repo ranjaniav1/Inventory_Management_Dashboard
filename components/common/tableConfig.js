@@ -102,7 +102,7 @@ export const tableConfigs = {
                 label: "Products",
                 type: "multiProduct", // custom component
                 options: [], // will fetch products
-                required: true, row: 3, colSpan: 3,
+                required: true, row: 3, colSpan:3,
                 fields: [
                     { name: "product_id", label: "Product", type: "select", options: [] },
                     { name: "qty", label: "Quantity", type: "number", required: true },

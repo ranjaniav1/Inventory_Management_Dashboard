@@ -95,7 +95,20 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
         return;
       }
     }
-    onSubmit?.(formData);
+    // ✅ Fix: Convert `product_id` → `product` for backend
+    const finalData = {
+      ...formData,
+      items: (formData.items || []).map(item => ({
+        product: item.product_id, // ✅ what backend expects
+        quantity: item.quantity,
+        unit: item.unit,
+        unit_price: item.unit_price,
+        discount: item.discount,
+        tax_rate: item.tax_rate,
+        description: item.description || "",
+      })),
+    };
+    onSubmit?.(finalData);
   };
 
   // group fields by row
@@ -129,13 +142,26 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                   <>
                     {/* Select product */}
                     <Select
-                    
                       value=""
                       onValueChange={(val) => {
+                        const selectedProduct = field.options?.find(opt => opt.value === val);
+
+                        if (!selectedProduct) {
+                          alert("Invalid product selected.");
+                          return;
+                        }
+
                         if (!formData.items?.some((i) => i.product_id === val)) {
                           setFormData(prev => ({
                             ...prev,
-                            items: [...(prev.items || []), { product_id: val, quantity: "", unit: "", unit_price: "", discount: "", tax_rate: "" }]
+                            items: [...(prev.items || []), {
+                              product_id: val,
+                              quantity: 1,
+                              unit: "",
+                              unit_price: selectedProduct.unit_price || 0,
+                              discount: 0,
+                              tax_rate: 0
+                            }]
                           }));
                         }
                       }}
@@ -152,38 +178,97 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                       </SelectContent>
                     </Select>
 
-                    {/* Product rows */}
-                    <div className="flex flex-col gap-3 mt-3">
-                      {totals.itemsWithTotals.map((item, i) => {
-                        const product = field.options?.find(opt => opt.value === item.product_id);
-                        return (
-                          <div key={i} className="flex gap-3 items-center bg-[var(--input-bg)] p-3 rounded-lg shadow-sm border border-[var(--input-border)]">
-                            <span className="flex-1">{product?.label || "Unknown"}</span>
-                            <Input type="number" min={1} value={item.quantity} onChange={e => handleProductChange(i, "quantity", e.target.value)} placeholder="Qty" className="w-20" />
-                            <Input type="number" min={0} value={item.unit_price} onChange={e => handleProductChange(i, "unit_price", e.target.value)} placeholder="Unit Price" className="w-24" />
-                            <Input type="number" min={0} value={item.discount} onChange={e => handleProductChange(i, "discount", e.target.value)} placeholder="Discount" className="w-20" />
-                            <Select value={item.unit || ""} onValueChange={val => handleProductChange(i, "unit", val)} className="w-20">
-                              <SelectTrigger><SelectValue placeholder="Unit" /></SelectTrigger>
-                              <SelectContent>
-                                {["pcs", "kg", "litre", "meter", "box", "packet", "dozen"].map(u => (
-                                  <SelectItem key={u} value={u}>{u}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <Select value={item.tax_rate || 0} onValueChange={val => handleProductChange(i, "tax_rate", val)} className="w-20">
-                              <SelectTrigger><SelectValue placeholder="Tax %" /></SelectTrigger>
-                              <SelectContent>
-                                {[0, 5, 12, 18, 28].map(rate => <SelectItem key={rate} value={rate}>{rate}%</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                            <span className="w-24">₹ {item.line_total.toFixed(2)}</span>
-                            <Button type="button" size="icon" variant="destructive" onClick={() => removeProductRow(i)} className="rounded-full">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {/* Product rows table */}
+                    {formData.items?.length > 0 && (
+                      <div className="mt-4 ">
+                        <table className="min-w-full text-sm text-left rounded-md overflow-hidden border border-[var(--input-border)]">
+                          <thead className="bg-[var(--input-bg)] text-[var(--muted-foreground)]">
+                            <tr>
+                              <th className="px-4 py-2 font-semibold">Product</th>
+                              <th className="px-4 py-2 font-semibold">Quantity</th>
+                              <th className="px-4 py-2 font-semibold">Unit Price</th>
+                              <th className="px-4 py-2 font-semibold">Discount</th>
+                              <th className="px-4 py-2 font-semibold">Unit</th>
+                              <th className="px-4 py-2 font-semibold">Tax Rate</th>
+                              <th className="px-4 py-2 font-semibold text-center">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="bg-[var(--card)] text-[var(--foreground)]">
+                            {totals.itemsWithTotals.map((item, i) => {
+                              const product = field.options?.find(opt => opt.value === item.product_id);
+                              return (
+                                <tr key={i} className="border-t border-[var(--input-border)]">
+                                  <td className="px-4 py-2 w-40">{product?.label || "Unknown"}</td>
+                                  <td className="px-4 py-2 w-24">
+                                    <Input
+                                      type="number"
+                                      min={1}
+                                      value={item.quantity}
+                                      onChange={e => handleProductChange(i, "quantity", e.target.value)}
+                                      className="w-24"
+                                    />
+                                  </td>
+                                  <td className="px-4 py-2 w-24">
+                                    <Input type="number" min={0} value={item.unit_price} onChange={e => handleProductChange(i, "unit_price", e.target.value)} className="w-24" />
+                                  </td>
+                                  <td className="px-4 py-2 w-24">
+                                    <Input
+                                      type="number"
+                                      min={0}
+                                      value={item.discount}
+                                      onChange={e => handleProductChange(i, "discount", e.target.value)}
+                                      className="w-24"
+                                    />
+                                  </td>
+                                  <td className="px-4 py-2 w-24">
+                                    <Select
+                                      value={item.unit || ""}
+                                      onValueChange={val => handleProductChange(i, "unit", val)}
+                                    >
+                                      <SelectTrigger className="w-32">
+                                        <SelectValue placeholder="Unit" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {["pcs", "kg", "litre", "meter", "box", "packet", "dozen"].map(u => (
+                                          <SelectItem key={u} value={u}>{u}</SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  </td>
+                                  <td className="px-4 py-2 w-20">
+                                    <Select
+                                      value={item.tax_rate || 0}
+                                      onValueChange={val => handleProductChange(i, "tax_rate", val)}
+                                    >
+                                      <SelectTrigger className="w-32">
+                                        <SelectValue placeholder="Tax %" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {[0, 5, 12, 18, 28].map(rate => (
+                                          <SelectItem key={rate} value={rate}>{rate}%</SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  </td>
+                                  <td className="px-4 py-2 text-center w-16">
+                                    <Button
+                                      type="button"
+                                      size="icon"
+                                      variant="destructive"
+                                      onClick={() => removeProductRow(i)}
+                                      className="rounded-full"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
 
                     {/* Totals */}
                     <div className="flex flex-col items-end gap-1 font-semibold text-lg mt-2">
@@ -192,6 +277,7 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                       <div>Grand Total: ₹ {totals.grand_total.toFixed(2)}</div>
                     </div>
                   </>
+
                 ) : field.type === "select" ? (
                   <Select
                     value={formData[field.name] || ""}

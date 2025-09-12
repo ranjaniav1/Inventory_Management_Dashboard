@@ -2,10 +2,10 @@
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
+import Select from "react-select";
 
 export default function DynamicForm({ formFields = [], initialValues = {}, onSubmit, onFieldChange }) {
   const [formData, setFormData] = useState(() => {
@@ -121,6 +121,39 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
     });
     return rows;
   }, [formFields]);
+  const selectCustomStyles = {
+    control: (provided) => ({
+      ...provided,
+      backgroundColor: 'var(--card)',
+      color: 'var(--input-foreground)',
+      borderColor: 'var(--card-border)',
+      minHeight: '2.5rem',
+      borderRadius: '0.5rem',
+      padding: '0 0.25rem',
+      boxShadow: 'none',
+    }),
+    menu: (provided) => ({
+      ...provided,
+      backgroundColor: 'var(--card)',
+      borderRadius: '0.5rem',
+      boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+      zIndex: 9999,
+    }),
+    option: (provided, state) => ({
+      ...provided,
+      backgroundColor: state.isFocused ? 'var(--card-hover)' : 'var(--card)',
+      // color: 'var(--card-foreground)',
+      cursor: 'pointer',
+    }),
+    placeholder: (provided) => ({
+      ...provided,
+      color: 'var(--input-foreground)',
+    }),
+    singleValue: (provided) => ({
+      ...provided,
+      color: 'var(--input-foreground)',
+    }),
+  };
 
   return (
     <form
@@ -142,8 +175,12 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                   <>
                     {/* Select product */}
                     <Select
-                      value=""
-                      onValueChange={(val) => {
+                      value={null} // default empty
+                      styles={selectCustomStyles}
+                      onChange={(selectedOption) => {
+                        if (!selectedOption) return;
+
+                        const val = selectedOption.value;
                         const selectedProduct = field.options?.find(opt => opt.value === val);
 
                         if (!selectedProduct) {
@@ -151,7 +188,7 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                           return;
                         }
 
-                        if (!formData.items?.some((i) => i.product_id === val)) {
+                        if (!formData.items?.some(i => i.product_id === val)) {
                           setFormData(prev => ({
                             ...prev,
                             items: [...(prev.items || []), {
@@ -165,18 +202,15 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                           }));
                         }
                       }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select Products" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {field.options?.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      options={field.options?.map(opt => ({
+                        value: opt.value,
+                        label: opt.label
+                      }))}
+                      placeholder="Select Products"
+                      isClearable
+                      isSearchable
+
+                    />
 
                     {/* Product rows table */}
                     {formData.items?.length > 0 && (
@@ -222,33 +256,45 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                                   </td>
                                   <td className="px-4 py-2 w-24">
                                     <Select
-                                      value={item.unit || ""}
-                                      onValueChange={val => handleProductChange(i, "unit", val)}
-                                    >
-                                      <SelectTrigger className="w-32">
-                                        <SelectValue placeholder="Unit" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {["pcs", "kg", "litre", "meter", "box", "packet", "dozen"].map(u => (
-                                          <SelectItem key={u} value={u}>{u}</SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
+
+                                      value={
+                                        item.unit
+                                          ? { value: item.unit, label: item.unit }
+                                          : null
+                                      }
+                                      onChange={(selectedOption) =>
+                                        handleProductChange(i, "unit", selectedOption?.value || "")
+                                      }
+                                      options={["pcs", "kg", "litre", "meter", "box", "packet", "dozen"].map(u => ({
+                                        value: u,
+                                        label: u
+                                      }))}
+                                      placeholder="Unit"
+                                      isClearable
+                                      isSearchable
+                                      styles={selectCustomStyles}
+                                    />
+
                                   </td>
                                   <td className="px-4 py-2 w-20">
                                     <Select
-                                      value={item.tax_rate || 0}
-                                      onValueChange={val => handleProductChange(i, "tax_rate", val)}
-                                    >
-                                      <SelectTrigger className="w-32">
-                                        <SelectValue placeholder="Tax %" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {[0, 5, 12, 18, 28].map(rate => (
-                                          <SelectItem key={rate} value={rate}>{rate}%</SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
+                                      value={
+                                        item.tax_rate !== undefined && item.tax_rate !== null
+                                          ? { value: item.tax_rate, label: `${item.tax_rate}%` }
+                                          : null
+                                      }
+                                      onChange={(selectedOption) =>
+                                        handleProductChange(i, "tax_rate", selectedOption?.value || 0)
+                                      }
+                                      options={[0, 5, 12, 18, 28].map(rate => ({
+                                        value: rate,
+                                        label: `${rate}%`
+                                      }))}
+                                      placeholder="Tax %"
+                                      isClearable
+                                      isSearchable
+                                      styles={selectCustomStyles}
+                                    />
                                   </td>
                                   <td className="px-4 py-2 text-center w-16">
                                     <Button
@@ -280,20 +326,14 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
 
                 ) : field.type === "select" ? (
                   <Select
-                    value={formData[field.name] || ""}
-                    onValueChange={(val) => handleChange(field.name, val)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={`Select ${field.label}`} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {field.options?.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    value={field.options?.find(opt => opt.value === formData[field.name]) || null}
+                    onChange={(selectedOption) => handleChange(field.name, selectedOption?.value)}
+                    options={field.options}
+                    placeholder={`Select ${field.label}`}
+                    isClearable
+                    styles={selectCustomStyles}
+
+                  />
                 ) : field.type === "textarea" ? (
                   <Textarea
                     value={formData[field.name] || ""}

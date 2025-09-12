@@ -29,7 +29,7 @@ export const tableConfigs = {
     categories: {
         headings: ["Name", "Created At", "Updated At", "Actions"],
         formFields: [
-            { name: "name", label: "Category Name", type: "text",required:true },
+            { name: "name", label: "Category Name", type: "text", required: true },
         ],
     },
     suppliers: {
@@ -48,16 +48,16 @@ export const tableConfigs = {
     orders: {
         headings: ["Order number", "Type", "Customer", "Items", "Subtotal", "Discount total", "Tax total", "Grand Total", "Payment Type", "Invoice Date", "Payment Status", "Created At", "Updated At", "Actions"],
         formFields: [
-            {
-                name: "type",
-                label: "Order Type",
-                type: "select",
-                options: [
-                    { value: "sale", label: "Sale" },
-                    { value: "purchase", label: "Purchase" },
-                ],
-                required: true, row: 1, colSpan: 1
-            },
+            // {
+            //     name: "type",
+            //     label: "Order Type",
+            //     type: "select",
+            //     options: [
+            //         { value: "sale", label: "Sale" },
+            //         { value: "purchase", label: "Purchase" },
+            //     ],
+            //     required: true, row: 1, colSpan: 1
+            // },
             {
                 name: "customer_id",
                 label: "Customer",
@@ -102,7 +102,7 @@ export const tableConfigs = {
                 label: "Products",
                 type: "multiProduct", // custom component
                 options: [], // will fetch products
-                required: true, row: 3, colSpan:3,
+                required: true, row: 3, colSpan: 3,
                 fields: [
                     { name: "product_id", label: "Product", type: "select", options: [] },
                     { name: "qty", label: "Quantity", type: "number", required: true },

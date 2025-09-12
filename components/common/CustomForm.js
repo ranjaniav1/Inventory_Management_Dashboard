@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import Select from "react-select";
+import CustomButton from "./CustomButton";
 
 export default function DynamicForm({ formFields = [], initialValues = {}, onSubmit, onFieldChange }) {
   const [formData, setFormData] = useState(() => {
@@ -297,15 +298,15 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                                     />
                                   </td>
                                   <td className="px-4 py-2 text-center w-16">
-                                    <Button
+                                    <CustomButton
                                       type="button"
                                       size="icon"
                                       variant="destructive"
+                                      icon={<Trash2 className="h-4 w-4" />}
                                       onClick={() => removeProductRow(i)}
                                       className="rounded-full"
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
+                                    />
+
                                   </td>
                                 </tr>
                               );
@@ -359,9 +360,12 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
         </div>
       ))}
 
-      <Button type="submit" className="w-full bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 rounded-lg py-2 font-medium shadow-md">
-        Submit
-      </Button>
+      <CustomButton
+        type="submit"
+        label="Submit"
+        className="w-full py-2 font-medium shadow-md hover:opacity-90 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]"
+      />
+
     </form>
   );
 }

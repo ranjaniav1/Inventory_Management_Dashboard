@@ -179,9 +179,8 @@ export default function AuthDialog({ onLoginSuccess }) {
                             </Select>
 
                             <div className="col-span-2">
-                                <Button type="submit" className="w-full mt-4" disabled={loading}>
-                                    {loading ? "Registering..." : "Register"}
-                                </Button>
+                                <CustomButton type="submit" className="w-full mt-4"
+                                    label={loading ? "Registering..." : "Register"} disabled={loading} />
                             </div>
                         </form>
                     </TabsContent>

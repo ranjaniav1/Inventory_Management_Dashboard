@@ -18,11 +18,11 @@ export default function CustomButton({
     icon,
     variant = "secondary",
     size = "md",
-    className = "",
+    className = "",type,
     ...props
 }) {
     return (
-        <Button
+        <Button type={type}
             variant={variant}
             size={size}
             className={`flex items-center gap-2 p-2 rounded border cursor-pointer ${className}`}

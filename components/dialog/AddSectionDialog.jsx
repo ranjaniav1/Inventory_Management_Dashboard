@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import DynamicForm from "../common/CustomForm";
 import { tableConfigs } from "../common/tableConfig";
 import { createApis, getApis, updateApis } from "@/services";
+import { useSearchParams } from "next/navigation";
 
 export default function AddSectionForm({
   section,
@@ -12,8 +13,11 @@ export default function AddSectionForm({
   onCancel,
   initialData = null,
 }) {
+  const searchParams = useSearchParams();
+  const urlType = searchParams.get("type");
+  console.log(urlType)
   const [formFields, setFormFields] = useState([]);
-  const [orderType, setOrderType] = useState(initialData?.type || "sale");
+  const [orderType, setOrderType] = useState(initialData?.type || urlType);
 
   const loadOptions = async () => {
     let fields = tableConfigs[section]?.formFields || [];
@@ -64,25 +68,27 @@ export default function AddSectionForm({
       const suppliersRes = suppliers?.results || [];
       const productRes = products?.results || [];
 
-      fields = fields.map((f) =>
-        f.name === "customer_id"
-          ? {
-            ...f,
-            options: customerRes.map((c) => ({ label: c.name, value: c._id })),
-          }
-          : f.name === "supplier_id"
+      fields = fields
+        .filter((f) => f.name != "type")
+        .map((f) =>
+          f.name === "customer_id"
             ? {
               ...f,
-              options: suppliersRes.map((s) => ({ label: s.name, value: s._id })),
+              options: customerRes.map((c) => ({ label: c.name, value: c._id })),
             }
-            : f.name === "items"
+            : f.name === "supplier_id"
               ? {
                 ...f,
-                type: "multiProduct",
-                options: productRes.map((p) => ({ label: p.name, value: p._id })),
+                options: suppliersRes.map((s) => ({ label: s.name, value: s._id })),
               }
-              : f
-      );
+              : f.name === "items"
+                ? {
+                  ...f,
+                  type: "multiProduct",
+                  options: productRes.map((p) => ({ label: p.name, value: p._id })),
+                }
+                : f
+        );
 
       // filter based on order type
       fields = fields.filter((f) => {
@@ -108,12 +114,23 @@ export default function AddSectionForm({
         toast.error("Order must have at least one item");
         return;
       }
+      const finalData = {
+        ...data,
+        type: orderType || urlType, // prefer state, fallback url
+        items: data.items?.map((item) => ({
+          product_id: item.product, // 👈 rename for backend
+          quantity: item.quantity,
+          unit: item.unit,
+          unit_price: item.unit_price,
+          discount: item.discount,
+        })),
+      };
 
       if (initialData?._id) {
-        await updateApis[section](initialData._id, data);
+        await updateApis[section](initialData._id, finalData);
         toast.success("Updated successfully");
       } else {
-        await createApis[section](data);
+        await createApis[section](finalData);
         toast.success("Created successfully");
       }
       onCreated();

@@ -64,13 +64,13 @@ export default function Sidebar() {
   return (
     <div
       className={`
-        h-screen flex flex-col border-r border-[var(--sidebar-border)] shadow-md transition-all duration-300
+         flex flex-col border-r border-[var(--sidebar-border)] shadow-md transition-all duration-300
         bg-[var(--sidebar)] ${collapsed ? "w-16" : "w-64"}
       `}
     >
       <SidebarNav collapsed={collapsed} />
 
-      <nav className="flex-1 flex flex-col mt-2 overflow-y-auto">
+      <nav className="flex-1 flex flex-col mt-2 ">
         {tabs.map((tab) => {
           const hasSub = !!tab.subTabs;
           const isExpanded = expandedTabs.includes(tab.name);

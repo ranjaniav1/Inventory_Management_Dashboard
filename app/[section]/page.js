@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { tableConfigs } from "@/components/common/tableConfig";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import CustomTable from "@/components/common/CustomTable";
 import Breadcrumbs from "@/components/common/CusromBreadcrumps";
 import { Download, FileUp, Plus } from "lucide-react";
@@ -10,10 +10,12 @@ import AddSectionForm from "@/components/dialog/AddSectionDialog";
 
 export default function SectionPage({ params }) {
   const { section } = useParams();
+  const searchParams = useSearchParams();
+  const type = searchParams.get("type"); // 👈 now defined
+
   const [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [showDialog, setShowDialog] = useState(false);
   const [showForm, setShowForm] = useState(false); // ⬅️ for products route
   const [editData, setEditData] = useState(null);  // ⬅️ store row for editing
 
@@ -50,16 +52,38 @@ export default function SectionPage({ params }) {
     }
   };
 
+  // 👇 Better title handling
+  const pageTitle =
+    section === "orders"
+      ? type === "sale"
+        ? "Manage Sale Invoices"
+        : type === "purchase"
+          ? "Manage Purchase Invoices"
+          : "Manage Orders"
+      : `Create and Manage ${section}`;
 
   const crumbs = [
     { label: "Home", href: "/" },
-    { label: section.charAt(0).toUpperCase() + section.slice(1) },
+    { label: section.charAt(0).toUpperCase() + section.slice(1), href: `/${section}` },
+    ...(type
+      ? [
+        {
+          label:
+            type === "sale"
+              ? "Sale Invoice"
+              : type === "purchase"
+                ? "Purchase Invoice"
+                : "History",
+        },
+      ]
+      : []),
   ];
+
 
   return (
     <div className="p-6 space-y-6">
       <Breadcrumbs
-        title={`Create and Manage ${section}`}
+        title={pageTitle}
         items={crumbs}
         actions={[
           {
@@ -75,7 +99,16 @@ export default function SectionPage({ params }) {
             variant: "secondary",
           },
           {
-            label: section === "products" ? "Add Product" : "Add to " + section,
+            label:
+              section === "orders"
+                ? type === "sale"
+                  ? "Create Sale Invoice"
+                  : type === "purchase"
+                    ? "Create Purchase Invoice"
+                    : "Create Order"
+                : section === "products"
+                  ? "Add Product"
+                  : "Add to " + section,
             icon: <Plus size={16} />,
             onClick: () => {
               setEditData(null);

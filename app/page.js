@@ -3,20 +3,20 @@
 import { useEffect, useState } from "react";
 import { getInventory } from "@/services/inventory";
 import CustomStatCard from "@/components/common/CustomCard";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   BarChart,
   Bar,
-  Line,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  LineChart,
+  Line,
 } from "recharts";
-
-
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -24,113 +24,140 @@ export default function Dashboard() {
   useEffect(() => {
     async function fetchData() {
       const res = await getInventory();
-      setData(res);
+      setData(res); // 👈 use .data from API response
     }
     fetchData();
   }, []);
 
   if (!data) return <p className="text-center mt-10">Loading...</p>;
 
-  // Format monthlyData for chart
-  const monthlyChart = data.monthlyData.map((m) => ({
-    name: `${m._id.month}/${m._id.year}`,
-    Revenue: m.monthlyRevenue,
-    Expenses: m.monthlyExpenses,
-  }));
-
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-10">
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <CustomStatCard title="Total Customers" count={data.totalCustomers} iconPosition="left" />
-        <CustomStatCard title="Total Suppliers" count={data.totalSuppliers} iconPosition="left" />
-        <CustomStatCard title="Total Products" count={data.totalProducts} iconPosition="left" />
-        <CustomStatCard title="Stock Products" count={data.totalProfit} iconPosition="left" />
+        <CustomStatCard title="Total Products" count={data.totalProducts} />
+        <CustomStatCard title="Current Stock Value" count={data.currentStockValue} />
+        <CustomStatCard title="Total Sales Value" count={data.totalSalesValue} />
+        <CustomStatCard title="Total Purchases Value" count={data.totalPurchasesValue} />
+        <CustomStatCard title="Net Profit/Loss" count={data.netProfitLoss} />
+        <CustomStatCard title="Active Customers" count={data.activeCustomers} />
+        <CustomStatCard title="Active Suppliers" count={data.activeSuppliers} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Profit & Loss Chart */}
-        <Card className="md:col-span-2">
-          <CardContent className="p-4">
-            <h2 className="font-semibold mb-4">Profit & Loss</h2>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={monthlyChart}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="Revenue" fill="#3b82f6" />
-                <Bar dataKey="Expenses" fill="#22c55e" />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        {/* Sales vs Purchases vs Profit */}
+        <div className="rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">Sales vs Purchases vs Profit</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={data.trendAgg}>
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line type="monotone" dataKey="sales" stroke="#4CAF50" />
+              <Line type="monotone" dataKey="purchases" stroke="#2196F3" />
+              <Line type="monotone" dataKey="profit" stroke="#FF9800" />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
 
-        <div className="flex flex-col gap-6">
-          {/* Low Stock Products */}
-          <Card className="flex-1">
-            <CardContent className="p-4">
-              <h2 className="font-semibold mb-4">Low Stock Products</h2>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left border-b">
-                    <th className="p-2">Product</th>
-                    <th className="p-2">SKU</th>
-                    <th className="p-2">Stock</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.lowStockProducts.map((p) => (
-                    <tr key={p.sku} className="border-b">
-                      <td className="p-2">{p.name}</td>
-                      <td className="p-2">{p.sku}</td>
-                      <td className="p-2">{p.quantity}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-          {/* Top Selling */}
-          <Card className="flex-1">
-            <CardContent className="p-4">
-              <h2 className="font-semibold mb-4">Top-Selling Products</h2>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart
-                  layout="vertical"
-                  data={data.topSellingProducts}
-                  margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis dataKey="name" type="category" />
-                  <Tooltip />
-                  <Bar dataKey="totalSold" fill="#3b82f6" barSize={20} radius={[0, 8, 8, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
+        {/* Top Products */}
+        <div className="rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">Top Products</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={data.topProducts}>
+              <XAxis dataKey="productName" />
+              <YAxis />
+              <Tooltip />
+              <Bar dataKey="totalQuantity" fill="#4F46E5" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Top Customers */}
+        <div className=" rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">Top Customers</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={data.topCustomers}>
+              <XAxis dataKey="customerName" />
+              <YAxis />
+              <Tooltip />
+              <Bar dataKey="totalSales" fill="#10B981" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Payment Status */}
+        <div className=" rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">Payment Status</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={data.paymentStatus}
+                dataKey="count"
+                nameKey="status"
+                cx="50%"
+                cy="50%"
+                outerRadius={100}
+                label
+              >
+                {data.paymentStatus.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={["#34D399", "#FBBF24", "#EF4444"][index % 3]} // green, yellow, red
+                  />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Stock Health (Horizontal Bar) */}
+        <div className=" rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">Stock Health</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart
+              data={data.stockHealth}
+              layout="vertical"
+              margin={{ left: 40 }}
+            >
+              <XAxis type="number" dataKey="currentStock" />
+              <YAxis type="category" dataKey="productName" />
+              <Tooltip />
+              <Bar dataKey="currentStock" fill="#F59E0B" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Tax Summary (Bar) */}
+        <div className=" rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">Tax Summary</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={data.taxSummary}>
+              <XAxis dataKey="taxRate" />
+              <YAxis />
+              <Tooltip />
+              <Bar dataKey="totalTax" fill="#9333EA" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* High Profit Products */}
+        <div className=" rounded-2xl shadow p-4 bg-[var(--card)]">
+          <h2 className="text-lg font-semibold mb-4">High Profit Products</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={data.highProfitProducts}>
+              <XAxis dataKey="_id" />
+              <YAxis />
+              <Tooltip />
+              <Bar dataKey="totalProfit" fill="#DC2626" />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Revenue / Expenses Summary */}
-        <Card>
-          <CardContent >
-            <h2 className="font-bold text-2xl">Revenue</h2>
-            <p className="text-2xl font-bold text-green-600">₹{data.totalRevenue}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent >
-            <h2 className="font-bold text-2xl">Expenses</h2>
-            <p className="text-2xl font-bold text-red-500">₹{data.totalExpenses}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-
     </div>
   );
 }

@@ -74,8 +74,20 @@ export async function getSingleUser(id) {
 export async function getCurrentUser() {
     try {
         const res = await httpAxios.get("/users/me", { withCredentials: true });
-        return res.data.data; 
+        return res.data.data;
     } catch (err) {
         return null; // not logged in
+    }
+}
+
+// telegram 
+export async function linkTelegram() {
+    try {
+        const res = await httpAxios.post("/telegram/link", {}, { withCredentials: true })
+        return res.data.data.link
+
+    } catch (e) {
+        console.error("Error in telegram link", e);
+        throw e
     }
 }

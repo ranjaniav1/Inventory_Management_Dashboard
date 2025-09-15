@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, PanelLeft, User, Settings } from "lucide-react";
+import { Bell, PanelLeft, User, Settings, Send } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSidebar } from "@/app/context/SidebarContext";
@@ -10,11 +10,32 @@ import CustomInput from "../common/CustomInpt";
 import AuthDialog from "../dialog/AuthDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import CustomButton from "../common/CustomButton";
+import { linkTelegram } from "@/services/user";
+import toast from "react-hot-toast";
+import { useState } from "react";
 
 export default function Topbar() {
   const { collapsed, toggleCollapsed } = useSidebar();
   const { user } = useUser();
+  const [loading, setLoading] = useState(false);
 
+  const handleTelegramChat = async () => {
+    if (!user) {
+      toast.error("Please login first to connect Telegram")
+    }
+    setLoading(true)
+    try {
+      const link = await linkTelegram()
+      if (link) window.open(link, "_blank")
+      else toast.error("no telegram link received")
+    } catch (error) {
+      toast.error("Failed to generate Telegram link");
+
+    }
+    finally {
+      setLoading(false)
+    }
+  }
   return (
     <header className="flex items-center justify-between h-16 px-6 border-b shadow-sm  text-[var(--foreground)] transition-colors duration-300 bg-[var(--nav-background)]">
       {/* Left: Sidebar toggle */}
@@ -85,7 +106,14 @@ export default function Topbar() {
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
-
+              {/* 🔹 Telegram Chat */}
+              <DropdownMenuItem
+                onClick={handleTelegramChat}
+                className="cursor-pointer hover:bg-blue-100 hover:text-blue-600"
+              >
+                <Send className="w-4 h-4 mr-2" />
+                {loading ? "Loading..." : "Chat with Telegram"}
+              </DropdownMenuItem>
               {/* <DropdownMenuItem
                 onClick={logout}
                 className="text-red-600 cursor-pointer focus:text-red-600"

@@ -7,6 +7,9 @@ import { tableConfigs } from "../common/tableConfig";
 import { createApis, getApis, updateApis } from "@/services";
 import { useSearchParams } from "next/navigation";
 
+// simple in-memory cache
+const apiCache = {}
+
 export default function AddSectionForm({
   section,
   onCreated,
@@ -15,22 +18,29 @@ export default function AddSectionForm({
 }) {
   const searchParams = useSearchParams();
   const urlType = searchParams.get("type");
-  console.log(urlType)
+
   const [formFields, setFormFields] = useState([]);
   const [orderType, setOrderType] = useState(initialData?.type || urlType);
 
   const loadOptions = async () => {
     let fields = tableConfigs[section]?.formFields || [];
 
+    const fetchWithCache = async (key, apiFunc) => {
+      if (apiCache[key]) return apiCache[key];
+      const res = await apiFunc({ page: 1, limit: 100 });
+      apiCache[key] = res?.results || [];
+      return apiCache[key];
+    };
+
+
     if (section === "products") {
       try {
-        const [categoriesRes, suppliersRes] = await Promise.all([
-          getApis.categories({ page: 1, limit: 100 }),
-          getApis.suppliers({ page: 1, limit: 100 }),
+        const [categories, suppliers] = await Promise.all([
+          fetchWithCache("categories", getApis.categories),
+          fetchWithCache("suppliers", getApis.suppliers),
         ]);
 
-        const categories = categoriesRes?.results || [];
-        const suppliers = suppliersRes?.results || [];
+
 
         fields = fields.map((f) =>
           f.name === "category"
@@ -58,15 +68,13 @@ export default function AddSectionForm({
     }
 
     if (section === "orders") {
-      const [customers, suppliers, products] = await Promise.all([
-        getApis.customers({ page: 1, limit: 100 }),
-        getApis.suppliers({ page: 1, limit: 100 }),
-        getApis.products({ page: 1, limit: 100 }),
+      const [customerRes, suppliersRes, productRes] = await Promise.all([
+        fetchWithCache("customers", getApis.customers),
+        fetchWithCache("suppliers", getApis.suppliers),
+        fetchWithCache("products", getApis.products),
       ]);
 
-      const customerRes = customers?.results || [];
-      const suppliersRes = suppliers?.results || [];
-      const productRes = products?.results || [];
+
 
       fields = fields
         .filter((f) => f.name != "type")
@@ -131,8 +139,9 @@ export default function AddSectionForm({
         toast.success("Updated successfully");
       } else {
         await createApis[section](finalData);
-        toast.success("Created successfully");
+        toast.success(`${section} Created successfully`);
       }
+      delete apiCache[section];
       onCreated();
     } catch (err) {
       console.error(err);

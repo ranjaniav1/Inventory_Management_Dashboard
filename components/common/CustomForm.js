@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import Select from "react-select";
 import CustomButton from "./CustomButton";
@@ -132,6 +131,7 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
       borderRadius: '0.5rem',
       padding: '0 0.25rem',
       boxShadow: 'none',
+      width:"max-content"
     }),
     menu: (provided) => ({
       ...provided,
@@ -257,26 +257,30 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                                   </td>
                                   <td className="px-4 py-2 w-24">
                                     <Select
-
-                                      value={
-                                        item.unit
-                                          ? { value: item.unit, label: item.unit }
-                                          : null
-                                      }
+                                      value={item.unit ? { value: item.unit, label: item.unit } : null}
                                       onChange={(selectedOption) =>
                                         handleProductChange(i, "unit", selectedOption?.value || "")
                                       }
-                                      options={["pcs", "kg", "litre", "meter", "box", "packet", "dozen"].map(u => ({
-                                        value: u,
-                                        label: u
-                                      }))}
+                                      options={[
+                                        { value: "pcs", label: "pcs" },
+                                        { value: "kg", label: "kg" },
+                                        { value: "litre", label: "litre" },
+                                        { value: "meter", label: "meter" },
+                                        { value: "box", label: "box" },
+                                        { value: "packet", label: "packet" },
+                                        { value: "dozen", label: "dozen" },
+                                      ]}
                                       placeholder="Unit"
                                       isClearable
                                       isSearchable
-                                      styles={selectCustomStyles}
+                                      styles={{
+                                        ...selectCustomStyles,
+                                        menuPortal: (base) => ({ ...base, zIndex: 9999 }), // 👈 fix dropdown visibility
+                                      }}
+                                      menuPortalTarget={document.body} // 👈 render outside table
                                     />
-
                                   </td>
+
                                   <td className="px-4 py-2 w-20">
                                     <Select
                                       value={
@@ -287,16 +291,21 @@ export default function DynamicForm({ formFields = [], initialValues = {}, onSub
                                       onChange={(selectedOption) =>
                                         handleProductChange(i, "tax_rate", selectedOption?.value || 0)
                                       }
-                                      options={[0, 5, 12, 18, 28].map(rate => ({
+                                      options={[0, 5, 12, 18, 28].map((rate) => ({
                                         value: rate,
-                                        label: `${rate}%`
+                                        label: `${rate}%`,
                                       }))}
                                       placeholder="Tax %"
                                       isClearable
                                       isSearchable
-                                      styles={selectCustomStyles}
+                                      styles={{
+                                        ...selectCustomStyles,
+                                        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                                      }}
+                                      menuPortalTarget={document.body}
                                     />
                                   </td>
+
                                   <td className="px-4 py-2 text-center w-16">
                                     <CustomButton
                                       type="button"

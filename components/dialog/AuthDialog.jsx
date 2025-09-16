@@ -8,10 +8,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { AlertCircle, CheckCircle, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { Login, Register } from "@/services/user";
 import CustomInput from "../common/CustomInpt";
 import {
@@ -23,11 +21,11 @@ import {
 } from "@/components/ui/select";
 import { useUser } from "@/app/context/UserContext";
 import CustomButton from "../common/CustomButton";
+import toast from "react-hot-toast";
 
 export default function AuthDialog({ onLoginSuccess }) {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [alert, setAlert] = useState(null);
     const { setUser } = useUser();
     // login state
     const [email, setEmail] = useState("");
@@ -48,17 +46,24 @@ export default function AuthDialog({ onLoginSuccess }) {
         try {
             setLoading(true);
             const user = await Login({ email, password });
-            setUser(user)
 
-            setAlert({ type: "success", message: "Login successful!" });
-            onLoginSuccess();
+            if (!user.success) {
+                toast.error(user.message || "❌ Login failed");
+                return;
+            }
+            localStorage.setItem("token", user.data.token);
+            localStorage.setItem("user", JSON.stringify(user.data));
+            setUser(user.data);
+            toast.success("Login Successful!");
+            if (onLoginSuccess) onLoginSuccess();
             setTimeout(() => setOpen(false), 1200);
         } catch (err) {
-            setAlert({ type: "error", message: err.response?.data?.message || "Login failed" });
+            toast.error(err.message || "❌ Login failed");
         } finally {
             setLoading(false);
         }
     }
+
 
     // 📝 register
     async function handleRegister(e) {
@@ -66,21 +71,17 @@ export default function AuthDialog({ onLoginSuccess }) {
         try {
             setLoading(true);
 
-            await Register({
-                user_name: registerData.user_name,
-                business_name: registerData.business_name,
-                email: registerData.email,
-                password: registerData.password,
-                role: registerData.role,
-            });
+            await Register(registerData);
 
             const user = await Login({ email: registerData.email, password: registerData.password });
-            setUser(user)
-            onLoginSuccess();
-            setAlert({ type: "success", message: "Welcome to  inventory system" });
+            localStorage.setItem("token", user.data.token);
+            localStorage.setItem("user", JSON.stringify(user.data));
+            setUser(user.data)
+            toast.success("Registration Successfull!");
+            if (onLoginSuccess) onLoginSuccess();
             setTimeout(() => setOpen(false), 1500);
         } catch (err) {
-            setAlert({ type: "error", message: err.response?.data?.message || "Registration failed" });
+            toast.error(err.response?.data?.message || "❌ Registration failed");
         } finally {
             setLoading(false);
         }
@@ -106,14 +107,6 @@ export default function AuthDialog({ onLoginSuccess }) {
                     {/* Login */}
                     <TabsContent value="login">
                         <form onSubmit={handleLogin} className="space-y-4 mt-4">
-                            {alert && (
-                                <Alert variant={alert.type === "success" ? "default" : "destructive"}>
-                                    {alert.type === "success" ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-                                    <AlertTitle>{alert.type === "success" ? "Success" : "Error"}</AlertTitle>
-                                    <AlertDescription>{alert.message}</AlertDescription>
-                                </Alert>
-                            )}
-
                             <CustomInput
                                 type="email"
                                 placeholder="Email"

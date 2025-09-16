@@ -1,30 +1,41 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
-import { getCurrentUser } from "@/services/user";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const UserContext = createContext(null);
+// Decode JWT manually
+function decodeJWT(token) {
+  try {
+    const payload = token.split(".")[1]; // get middle part
+    const decoded = atob(payload); // decode base64
+    return JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+}
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
 
+  // Restore user from localStorage on mount
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const currentUser = await getCurrentUser();
-        setUser(currentUser); // public user info from backend
-      } catch (err) {
-        setUser(null);
-      } finally {
-        setLoading(false);
+    const token = localStorage.getItem("token");
+    const userData = localStorage.getItem("user");
+    if (token && userData) {
+      const decoded = decodeJWT(token);
+      if (decoded && Date.now() < decoded.exp * 1000) {
+        setUser(JSON.parse(userData));
+      } else {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
       }
-    };
-    fetchUser();
+    }
   }, []);
 
+
+
   return (
-    <UserContext.Provider value={{ user, setUser, loading }}>
+    <UserContext.Provider value={{ user, setUser }}>
       {children}
     </UserContext.Provider>
   );

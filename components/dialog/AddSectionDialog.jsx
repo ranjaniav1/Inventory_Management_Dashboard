@@ -131,7 +131,7 @@ export default function AddSectionForm({
         toast.success("Updated successfully");
       } else {
         await createApis[section](finalData);
-        toast.success("Created successfully");
+        toast.success(`${section} Created successfully`);
       }
       onCreated();
     } catch (err) {

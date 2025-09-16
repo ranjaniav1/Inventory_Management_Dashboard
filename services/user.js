@@ -8,9 +8,9 @@ export async function Login({ email, password }) {
             password
         }
         );
-        return response.data.data;
+        return response.data;
     } catch (error) {
-        console.error("Error in login:", error);
+        throw error.response?.data || new Error("Login failed");
     }
 }
 
@@ -19,7 +19,7 @@ export async function Login({ email, password }) {
 export async function Register({ user_name, business_name, email, password, role }) {
     try {
         const res = await httpAxios.post("/users/register", { user_name, business_name, email, password, role })
-        return res.data.data;
+        return res.data;
     }
     catch (e) {
         console.log("error in register", e)
@@ -70,15 +70,15 @@ export async function getSingleUser(id) {
     }
 }
 
-// current user
-export async function getCurrentUser() {
-    try {
-        const res = await httpAxios.get("/users/me", { withCredentials: true });
-        return res.data.data;
-    } catch (err) {
-        return null; // not logged in
-    }
-}
+// // current user
+// export async function getCurrentUser() {
+//     try {
+//         const res = await httpAxios.get("/users/me", { withCredentials: true });
+//         return res.data.data;
+//     } catch (err) {
+//         return null; // not logged in
+//     }
+// }
 
 // telegram 
 export async function linkTelegram() {

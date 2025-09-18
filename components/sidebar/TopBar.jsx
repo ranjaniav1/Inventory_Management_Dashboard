@@ -21,21 +21,24 @@ export default function Topbar() {
 
   const handleTelegramChat = async () => {
     if (!user) {
-      toast.error("Please login first to connect Telegram")
+      toast.error("Please login first to connect Telegram");
+      return; // ⬅️ stop here
     }
-    setLoading(true)
+
+    setLoading(true);
     try {
-      const link = await linkTelegram()
-      if (link) window.open(link, "_blank")
-      else toast.error("no telegram link received")
+      const link = await linkTelegram();
+      if (link) {
+        window.open(link, "_blank");
+      } else {
+        toast.error("No Telegram link received");
+      }
     } catch (error) {
       toast.error("Failed to generate Telegram link");
-
+    } finally {
+      setLoading(false);
     }
-    finally {
-      setLoading(false)
-    }
-  }
+  };
   return (
     <header className="flex items-center justify-between h-16 px-6 border-b shadow-sm  text-[var(--foreground)] transition-colors duration-300 bg-[var(--nav-background)]">
       {/* Left: Sidebar toggle */}
